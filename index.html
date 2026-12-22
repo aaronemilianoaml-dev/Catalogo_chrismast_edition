@@ -47,6 +47,8 @@ h1,h2,h3{font-family:Georgia,"Times New Roman",Times,serif;font-weight:400;lette
   border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-weight:800;font-size:.85rem;min-height:42px}
 .nav-links + .cart-btn{margin-left:0}
 .cart-count{background:var(--gold);color:#171205;border-radius:999px;min-width:22px;height:22px;display:grid;place-items:center;font-size:.75rem;padding:0 6px}
+.cart-count.bump{animation:cartBump .45s ease}
+@keyframes cartBump{35%{transform:scale(1.45)}}
 
 /* hero */
 .hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line-soft)}
@@ -171,6 +173,8 @@ h1,h2,h3{font-family:Georgia,"Times New Roman",Times,serif;font-weight:400;lette
 .builder-row .info{flex:1;min-width:0}
 .builder-row .info strong{display:block}
 .builder-row .info span{color:var(--muted);font-size:.88rem}
+.builder-row .info s{text-decoration-color:var(--red)}
+.builder-row .info .off-inline{color:#f0a49c;font-weight:800}
 .corte-row .thumb{width:64px;height:64px;border-radius:12px;border:1px solid var(--line);display:grid;place-items:center;
   font-family:Georgia,"Times New Roman",Times,serif;color:var(--gold2);background:radial-gradient(circle at 50% 30%,rgba(201,164,92,.25),transparent 70%)}
 .switch{position:relative;width:56px;height:32px;flex:none}
@@ -244,12 +248,14 @@ footer p{margin:6px 0;font-size:.92rem}
 .cart-item img{width:58px;height:58px;border-radius:10px;object-fit:cover}
 .cart-item .ci-info{flex:1;min-width:0}
 .cart-item select{background:#0d0d0d;color:var(--white);border:1px solid var(--line-soft);border-radius:9px;padding:8px;max-width:100%;min-height:40px}
-.cart-item .ci-price{color:var(--gold2);font-weight:800}
+.cart-item .ci-price{color:var(--gold2);font-weight:800;text-align:right}
+.cart-item .ci-price .price-before{font-size:.85rem;font-weight:600;margin-right:6px}
+.cart-item .ci-price .off-badge{display:inline-block;margin-top:3px;font-size:.66rem;padding:3px 8px}
 .ci-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
 .remove-btn{background:none;border:0;color:#ffb3ab;font-size:.82rem;font-weight:700;padding:10px 4px;min-height:40px}
 .empty{color:var(--muted);text-align:center;padding:40px 10px}
 .toast{position:fixed;left:50%;transform:translate(-50%,20px);z-index:80;background:#1d1a13;border:1px solid var(--gold);
-  color:var(--white);border-radius:999px;padding:12px 22px;font-weight:700;font-size:.9rem;opacity:0;pointer-events:none;transition:.25s;
+  color:var(--white);border-radius:16px;padding:12px 20px;font-weight:700;font-size:.9rem;line-height:1.4;opacity:0;pointer-events:none;transition:.25s;
   bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 92px);max-width:92vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
@@ -304,7 +310,13 @@ footer p{margin:6px 0;font-size:.92rem}
 .item-body{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}
 .item-body h4{margin:0;font-size:1.02rem}
 .item-desc{color:var(--muted);font-size:.87rem;margin:0}
-.item-price{font-family:Georgia,"Times New Roman",Times,serif;font-size:1.45rem;color:var(--gold2)}
+.item-price{font-family:Georgia,"Times New Roman",Times,serif;font-size:1.45rem;color:var(--gold2);
+  display:flex;flex-wrap:wrap;align-items:center;gap:4px 9px}
+.price-before{font-size:.98rem;color:var(--muted);text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px}
+.off-badge{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#b42318;color:#fff;
+  font-size:.72rem;font-weight:800;letter-spacing:.05em;padding:4px 9px;border-radius:999px;white-space:nowrap}
+.price-xmas-label{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:.7rem;
+  font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
 .item-price small{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:.72rem;color:var(--muted);letter-spacing:.1em}
 .item-note{color:var(--muted);font-size:.8rem;margin:0}
 .item-actions{margin-top:auto;display:grid;gap:9px;padding-top:6px}
@@ -334,11 +346,14 @@ footer p{margin:6px 0;font-size:.92rem}
 .piece-chip .pc-price{font-family:Georgia,"Times New Roman",Times,serif;font-size:1.25rem;color:var(--gold2);white-space:nowrap}
 .piece-chip .pc-sub{color:var(--muted);font-size:.82rem}
 .piece-chip .pc-out{color:#ffb3ab;font-weight:700}
+.piece-chip .pc-before{color:#f0a49c;font-weight:700;white-space:nowrap}
+.piece-chip .pc-before s{color:var(--muted);text-decoration-color:var(--red)}
 .selected-piece{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 14px;
   border-top:1px solid var(--line-soft);padding-top:12px;margin-top:2px}
 .selected-piece .sp-name{font-weight:800}
 .selected-piece .sp-name span{color:var(--muted);font-weight:600;font-size:.88rem}
-.selected-piece .sp-price{font-family:Georgia,"Times New Roman",Times,serif;font-size:1.5rem;color:var(--gold2)}
+.selected-piece .sp-price{font-family:Georgia,"Times New Roman",Times,serif;font-size:1.5rem;color:var(--gold2);
+  display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 9px}
 .selected-piece .sp-price small{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:.72rem;color:var(--muted);letter-spacing:.1em}
 .lightbox-card.wide{width:min(660px,100%)}
 .lightbox-card.wide > div > img{aspect-ratio:4/3}
@@ -378,7 +393,9 @@ footer p{margin:6px 0;font-size:.92rem}
   .stock-tag{font-size:.58rem;padding:5px 7px;letter-spacing:.03em;max-width:calc(100% - 76px)}
   .item-body{padding:13px}
   .item-body h4{font-size:.95rem}
-  .item-price{font-size:1.2rem}
+  .item-price{font-size:1.2rem;gap:3px 7px}
+  .item-price .price-before{font-size:.85rem}
+  .off-badge{font-size:.66rem;padding:3px 8px}
   .item-actions .btn{padding:11px 10px;font-size:.7rem;letter-spacing:.05em}
   .tabs{gap:8px;flex-wrap:nowrap}
   .tab{padding:10px 12px;font-size:.7rem;letter-spacing:.04em;white-space:nowrap}
@@ -423,7 +440,7 @@ footer p{margin:6px 0;font-size:.92rem}
         <div class="script">Edición de temporada</div>
         <h1>Christmas <span>Edition</span></h1>
         <p class="hero-sub">Esta Navidad, estrena o regala algo diferente.</p>
-        <p class="hero-text">Descubre nuestra selección de gorras, playeras y combos especiales con promociones de temporada. Aparta con el 30% de anticipo y liquida el resto al recibir tus productos.</p>
+        <p class="hero-text">Descubre nuestra selección de gorras, playeras y combos especiales con promociones de temporada. Toda la mercancía estaba en $799 y por Navidad baja a su precio especial. Aparta con el 30% de anticipo y liquida el resto al recibir tus productos.</p>
         <div class="hero-ctas">
           <a class="btn btn-gold" href="#productos">Explorar catálogo <span class="btn-arrow" aria-hidden="true">↓</span></a>
           <a class="btn btn-ghost" href="#promoGrid">Ver promociones <span class="btn-arrow" aria-hidden="true">↓</span></a>
@@ -566,7 +583,7 @@ footer p{margin:6px 0;font-size:.92rem}
       <div class="eyebrow">Información del catálogo</div>
       <h2>Gorras, playeras y polos</h2>
       <div class="gold-rule"></div>
-      <p>Las 15 gorras se muestran una por una con su foto individual, su código y su precio exacto: gorras $429 y especiales $500, una sola pieza por modelo. Las playeras y polos aparecen en su foto grupal: elige la pieza exacta (izquierda, centro o derecha) y su talla —Chica, Mediana o Grande, una pieza por talla— y su precio se suma tal cual a tu combo, sin sorpresas.</p>
+      <p>Toda la mercancía estaba en $799 y por Navidad tiene precio especial: gorras $429 (−46%) y especiales $500 (−37%), playeras cuello redondo $260 (−67%) y polos $420 (−47%). Las 15 gorras se muestran una por una con su foto individual, su código y su precio exacto, una sola pieza por modelo. Las playeras y polos aparecen en su foto grupal: elige la pieza exacta (izquierda, centro o derecha) y su talla —Chica, Mediana o Grande, una pieza por talla— y su precio de Navidad se suma tal cual a tu carrito, sin sorpresas.</p>
     </div>
     <div class="price-rule" id="priceRule"></div>
     <a class="btn btn-gold" href="#productos">Ver los productos <span class="btn-arrow" aria-hidden="true">↑</span></a>
@@ -589,7 +606,7 @@ footer p{margin:6px 0;font-size:.92rem}
 </a>
 
 <div class="mobile-bar" id="mobileBar">
-  <div class="mb-total"><span>Tu carrito</span><strong id="mobileTotal">$0</strong></div>
+  <div class="mb-total"><span id="mobileLabel">Tu carrito</span><strong id="mobileTotal">$0</strong></div>
   <button class="btn btn-gold btn-sm" type="button" id="mobileCartBtn">Ver carrito</button>
 </div>
 
@@ -906,6 +923,41 @@ function productById(id){ return state.products.filter(function(p){return p.id==
 function itemById(id){ return (state.items||[]).filter(function(p){return p.id===id;})[0] || null; }
 function anyById(id){ return productById(id) || itemById(id); }
 function hasPrice(p){ return p && p.price !== null && p.price !== "" && Number(p.price) > 0; }
+/* Precio anterior de temporada: toda la mercancía estaba en
+   $799 y por Navidad baja al precio ya establecido de cada
+   pieza. El porcentaje es proporcional a ese precio
+   (gorra $429 = -46%, especial $500 = -37%, cuello redondo
+   $260 = -67%, polo $420 = -47%). El corte ($150) no lleva
+   precio anterior. Los totales, el 10% de combo y el
+   apartado del 30% se calculan sobre el precio de Navidad. */
+var PRECIO_ANTERIOR = 799;
+function christmasPct(price){
+  price = Number(price) || 0;
+  if(price <= 0 || price >= PRECIO_ANTERIOR) return 0;
+  return Math.round((1 - price / PRECIO_ANTERIOR) * 100);
+}
+function beforePriceHTML(price){
+  var pct = christmasPct(price);
+  if(!pct) return "";
+  return '<s class="price-before" aria-label="Precio anterior ' + money(PRECIO_ANTERIOR) + '">' +
+    money(PRECIO_ANTERIOR) + '</s>' +
+    '<span class="off-badge">−' + pct + '% Navidad</span>';
+}
+function cartPromoHint(){
+  /* Estado de la promoción tal como va quedando en el
+     carrito, para el aviso discreto al agregar sin sacar
+     al cliente de los productos. */
+  var c = calc(cartItems());
+  if(c.applies) return " Promoción aplicada en tu carrito: " + c.pct + "% en mercancía.";
+  if(c.merchCount === 1) return " Agrega 1 pieza más de mercancía y se activa el " + c.pct + "% en tu carrito.";
+  return "";
+}
+function bumpCartCount(){
+  var el = $("#cartCount");
+  el.classList.remove("bump");
+  void el.offsetWidth;
+  el.classList.add("bump");
+}
 var itemFilter = "todo";
 function isOut(p){ return p.soldOut || (p.stock !== null && p.stock !== "" && Number(p.stock) <= 0); }
 /* Piezas únicas: hay UNA gorra por modelo (G-01 a G-15) y
@@ -1032,11 +1084,15 @@ function summaryHTML(c, opts){
   opts = opts || {};
   var pct = c.pct;
   var html = '<div class="sum-lines">';
-  html += '<div><span class="muted">Precio individual</span><span>' + money(c.subtotal) + ' MXN</span></div>';
+  if(c.merchCount > 0){
+    html += '<div><span class="muted">Precio anterior (' + money(PRECIO_ANTERIOR) + ' c/u)</span>' +
+      '<span><s style="text-decoration-color:var(--red)">' + money(PRECIO_ANTERIOR * c.merchCount) + ' MXN</s></span></div>';
+    html += '<div><span class="muted">Precio de Navidad</span><span>' + money(c.merchSubtotal) + ' MXN</span></div>';
+  }
   if(c.applies){
-    html += '<div><span class="muted">Descuento ' + pct + '% en mercancía</span><span class="save">−' + money(c.savings) + ' MXN</span></div>';
+    html += '<div><span class="muted">Promoción ' + pct + '% en mercancía (2+ piezas)</span><span class="save">−' + money(c.savings) + ' MXN</span></div>';
   } else if(c.merchCount === 1){
-    html += '<div><span class="muted">Descuento</span><span>Agrega 1 artículo más y obtén ' + pct + '%</span></div>';
+    html += '<div><span class="muted">Promoción</span><span>Agrega 1 pieza más y se activa el ' + pct + '%</span></div>';
   }
   if(c.cutCount > 0){
     html += '<div><span class="muted">Corte (sin descuento)</span><span>' + money(c.cutSubtotal) + ' MXN</span></div>';
@@ -1113,7 +1169,8 @@ function orderMessage(items, c, kind){
     }
     lines.push("- " + name + (qty > 1 ? " x" + qty : "") + ": " + money(it.price * qty) + " MXN");
   });
-  lines.push("", "Precio individual: " + money(c.subtotal) + " MXN");
+  if(c.merchCount > 0) lines.push("", "Precio anterior: " + money(PRECIO_ANTERIOR) + " c/u · Precio de Navidad aplicado.");
+  lines.push("Precio individual: " + money(c.subtotal) + " MXN");
   if(c.applies) lines.push("Descuento " + c.pct + "% en mercancía: −" + money(c.savings) + " MXN");
   lines.push("Total: " + money(c.total) + " MXN");
   if(c.merchCount > 0) lines.push("Anticipo de apartado (" + state.config.depositPct + "%): " + money(c.depositMerch, true) + " MXN");
@@ -1207,8 +1264,8 @@ function groupPieces(group){
 function groupPriceLabel(group){
   var prices = groupPieces(group).map(function(pc){ return Number(pc.item.price)||0; });
   var min = Math.min.apply(null, prices), max = Math.max.apply(null, prices);
-  if(min === max) return money(min) + " c/u";
-  return money(min) + " – " + money(max) + " según la pieza";
+  if(min === max) return "Navidad " + money(min) + " c/u · antes " + money(PRECIO_ANTERIOR);
+  return "Navidad " + money(min) + "–" + money(max) + " · antes " + money(PRECIO_ANTERIOR);
 }
 function selectedPiece(group){
   var pcs = groupPieces(group);
@@ -1216,7 +1273,8 @@ function selectedPiece(group){
   return chosen || pcs[0];
 }
 function itemPriceHTML(p){
-  if(hasPrice(p)) return '<div class="item-price">' + money(p.price) + ' <small>MXN</small></div>';
+  if(hasPrice(p)) return '<div class="item-price">' + beforePriceHTML(p.price) +
+    '<span>' + money(p.price) + ' <small>MXN</small></span></div>';
   return '<div class="item-price">Precio por confirmar</div>' +
     '<p class="item-note">Consúltalo por WhatsApp con su código.</p>';
 }
@@ -1236,7 +1294,7 @@ function itemActionsHTML(p, inLightbox){
       '<span class="unique-note">1 por modelo</span></div>';
     html += '<button class="btn btn-gold btn-block btn-sm" type="button" data-add-cart="' + p.id + '"' +
       (out ? " disabled" : "") + '>' +
-      (out ? "Agotado" : (inCart ? "Ya está en tu carrito · Pieza única" : "Agregar al combo")) + '</button>';
+      (out ? "Agotado" : (inCart ? "Ya está en tu carrito · Pieza única" : "Agregar al carrito")) + '</button>';
   }
   html += '<a class="btn ' + (priced ? "btn-ghost" : "btn-gold") + ' btn-block btn-sm" href="' + esc(waLink(consultMessage(p))) + '">' +
     (p.category === "gorra" && !priced ? "Consultar esta gorra" : "Consultar disponibilidad") + '</a>';
@@ -1265,6 +1323,8 @@ function pieceChipsHTML(group){
         '<span class="pc-top"><span class="pc-main">' + esc(pc.pos) + ' · ' + esc(meta.type) + '</span>' +
         '<span class="pc-price">' + money(p.price) + '</span></span>' +
         '<span class="pc-sub">' + esc(p.code) + ' · ' + esc(p.desc) +
+        (christmasPct(p.price) ? ' · <span class="pc-before"><s>' + money(PRECIO_ANTERIOR) + '</s> −' +
+          christmasPct(p.price) + '% Navidad</span>' : '') +
         (out ? ' · <span class="pc-out">Agotada</span>' : '') + '</span>' +
       '</button>';
     }).join("") + '</div>';
@@ -1278,7 +1338,8 @@ function groupActionsHTML(group, inLightbox){
   return '<div class="selected-piece">' +
       '<span class="sp-name">' + esc(p.code) + ' · ' + esc(meta.type) +
         ' <span>(' + esc(sel.pos.toLowerCase()) + ' en la foto · ' + esc(p.desc) + ')</span></span>' +
-      '<span class="sp-price">' + money(p.price) + ' <small>MXN</small></span>' +
+      '<span class="sp-price">' + beforePriceHTML(p.price) +
+        '<span>' + money(p.price) + ' <small>MXN</small></span></span>' +
     '</div>' +
     '<div class="item-actions">' +
       '<div class="size-picker"><span class="size-label">Talla · 1 pieza por talla</span>' +
@@ -1293,7 +1354,7 @@ function groupActionsHTML(group, inLightbox){
         (out ? "Pieza agotada"
           : (!size ? "Elige una talla"
           : (inCart ? "Ya está en tu carrito · Talla " + size
-          : "Agregar al combo · Talla " + size + " · " + money(p.price)))) + '</button>' +
+          : "Agregar al carrito · Talla " + size + " · " + money(p.price)))) + '</button>' +
       '<a class="btn btn-ghost btn-block btn-sm" href="' + esc(waLink(consultMessage(p, size))) + '">Consultar disponibilidad</a>' +
     '</div>';
 }
@@ -1325,11 +1386,15 @@ function renderItems(){
   var gorraMin = gorraPrices.length ? Math.min.apply(null, gorraPrices) : 429;
   var gorraMax = gorraPrices.length ? Math.max.apply(null, gorraPrices) : 500;
   $("#priceRule").innerHTML =
-    '<strong>Precios claros:</strong>' +
-    '<span>Gorras <strong>' + money(gorraMin) + '</strong> · Especiales <strong>' + money(gorraMax) + '</strong></span>' +
-    '<span>Cuello redondo <strong>' + money(cuello ? cuello.price : 260) + '</strong></span>' +
-    '<span>Tipo polo <strong>' + money(polo ? polo.price : 420) + '</strong></span>' +
-    '<span>El precio exacto se confirma al elegir la pieza y ese es el que suma tu combo.</span>' +
+    '<strong>Precios de Navidad:</strong>' +
+    '<span>Antes <s style="text-decoration-color:var(--red)">' + money(PRECIO_ANTERIOR) + '</s> c/u</span>' +
+    '<span>Gorras <strong>' + money(gorraMin) + '</strong> (−' + christmasPct(gorraMin) + '%) · Especiales <strong>' +
+      money(gorraMax) + '</strong> (−' + christmasPct(gorraMax) + '%)</span>' +
+    '<span>Cuello redondo <strong>' + money(cuello ? cuello.price : 260) + '</strong> (−' +
+      christmasPct(cuello ? cuello.price : 260) + '%)</span>' +
+    '<span>Tipo polo <strong>' + money(polo ? polo.price : 420) + '</strong> (−' +
+      christmasPct(polo ? polo.price : 420) + '%)</span>' +
+    '<span>El precio exacto se confirma al elegir la pieza y ese es el que suma tu carrito.</span>' +
     '<span><strong>Piezas únicas:</strong> 1 gorra por modelo · 1 playera/polo por talla.</span>';
   var html = "";
   if(itemFilter === "todo" || itemFilter === "gorra") html += gorras.map(gorraCardHTML).join("");
@@ -1426,7 +1491,8 @@ function renderPromos(){
       '<div class="promo-range">' +
         '<div class="from">Precio promocional</div>' +
         '<div class="promo-price">' + range + ' <small style="font-size:.8rem">MXN</small></div>' +
-        '<div class="promo-normal">Precio individual: <s>' + normal + ' MXN</s></div>' +
+        '<div class="promo-normal">Mercancía antes <s>' + money(PRECIO_ANTERIOR) + ' c/u</s>, hoy a precio de Navidad.</div>' +
+        '<div class="promo-normal">Precio de Navidad individual: <s>' + normal + ' MXN</s></div>' +
         '<div class="promo-save">Ahorras ' + save + ' MXN</div>' +
       '</div>' +
       '<button class="btn btn-gold btn-block btn-sm" type="button" data-promo="' + i + '">Armar este combo</button>' +
@@ -1477,8 +1543,9 @@ function renderBuilder(){
     return '<div class="builder-row">' +
       '<img src="' + esc(resolveImg(p.img)) + '" alt="' + esc(p.name) + '">' +
       '<div class="info"><strong>' + esc(p.name) + (out ? ' · <span style="color:#ffb3ab">Agotado</span>' : "") + '</strong>' +
-      '<span>' + money(p.price) + ' MXN · ' +
-        (needsSize(p) ? "1 pieza por talla" : "Pieza única") + '</span></div>' +
+      '<span><s>' + money(PRECIO_ANTERIOR) + '</s> ' + money(p.price) + ' MXN' +
+        (christmasPct(p.price) ? ' · <span class="off-inline">−' + christmasPct(p.price) + '% Navidad</span>' : '') +
+        ' · ' + (needsSize(p) ? "1 pieza por talla" : "Pieza única") + '</span></div>' +
       controls + '</div>';
   }).join("");
   $("#builderCortePrice").textContent = money(state.config.cutPrice) + " MXN · sin descuento · anticipo " + money(state.config.cutDeposit);
@@ -1579,10 +1646,10 @@ function refreshAddButtons(){
       btn.disabled = !size;
       btn.textContent = !size ? "Elige una talla"
         : (isInCart(p.id, size) ? "Ya está en tu carrito · Talla " + size
-        : "Agregar al combo · Talla " + size + " · " + money(p.price));
+        : "Agregar al carrito · Talla " + size + " · " + money(p.price));
     } else {
       btn.textContent = isInCart(p.id)
-        ? "Ya está en tu carrito · Pieza única" : "Agregar al combo";
+        ? "Ya está en tu carrito · Pieza única" : "Agregar al carrito";
     }
   });
 }
@@ -1593,6 +1660,9 @@ function renderCart(){
   $("#cartCount").textContent = count;
   var c = calc(items);
   $("#mobileTotal").textContent = money(c.total) + " MXN";
+  $("#mobileLabel").textContent = c.applies
+    ? "Promo " + c.pct + "% aplicada"
+    : (c.merchCount === 1 ? "1 pieza más = " + c.pct + "% OFF" : "Tu carrito");
   $("#mobileBar").classList.toggle("show", count > 0);
   var body = $("#cartBody"), foot = $("#cartFoot");
   if(!items.length){
@@ -1642,7 +1712,8 @@ function renderCart(){
               (it.isCut ? "Agregar uno" : "Pieza única: máximo 1") + '"' +
               (it.isCut ? "" : " disabled") + '>+</button>' +
           '</span>' + uniqueNote +
-          '<span class="ci-price">' + money(it.price * it.qty) + '</span>' +
+          '<span class="ci-price">' + (it.isCut ? "" : beforePriceHTML(it.price)) +
+            money(it.price * it.qty) + '</span>' +
         '</div>' +
         '<button class="remove-btn" type="button" data-cart-remove="' + esc(it.key) + '">Eliminar</button>' +
       '</div></div>';
@@ -1732,12 +1803,15 @@ document.addEventListener("click", function(ev){
       : (p2 ? p2.name : "Producto")) + (size2 ? " · Talla " + size2 : "");
     if(result2.duplicate){
       toast(label2 + " ya está en tu carrito. Es pieza única" +
-        (needsSize(p2) ? " por talla" : " por modelo") + ", así que quedó en 1.");
+        (needsSize(p2) ? " por talla" : " por modelo") + ", así que quedó en 1." + cartPromoHint());
     } else {
-      toast(label2 + " agregado a tu combo.");
+      toast(label2 + " agregado a tu carrito." + cartPromoHint());
+      bumpCartCount();
     }
-    closeLightbox();
-    openCart();
+    /* Sin cambiar de pantalla: el cliente se queda viendo
+       los productos; solo el aviso, el contador y la barra
+       del carrito reflejan lo agregado y la promoción que
+       se va armando. El cajón se abre solo si él lo toca. */
     return;
   }
   if(t.hasAttribute("data-promo")){
@@ -1883,7 +1957,9 @@ $("#builderAddCart").addEventListener("click", function(){
   else if(duplicates)
     toast("Esas piezas únicas ya están en tu carrito; quedaron en 1 por modelo/talla.");
   else toast("Combo agregado al carrito.");
-  openCart();
+  bumpCartCount();
+  /* Se queda en el constructor; el carrito se abre solo
+     cuando el cliente lo toca. */
 });
 $("#builderWhats").addEventListener("click", function(ev){
   var items = itemsFromSelection(builderSelection());
@@ -1938,8 +2014,8 @@ $("#bookCut").addEventListener("click", function(){
 });
 $("#addCutCart").addEventListener("click", function(){
   addToCart("corte", 1);
-  toast("Corte de cabello agregado al carrito.");
-  openCart();
+  toast("Corte de cabello agregado al carrito." + cartPromoHint());
+  bumpCartCount();
 });
 
 /* Nieve sutil */
