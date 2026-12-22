@@ -150,31 +150,24 @@ h1,h2,h3{font-family:Georgia,"Times New Roman",Times,serif;font-weight:400;lette
 /* promos */
 .promo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
 .promo{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line-soft);border-radius:var(--radius);
-  padding:24px;display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden}
+  padding:20px;display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden}
 .promo::after{content:"✦";position:absolute;right:16px;top:10px;color:rgba(201,164,92,.35);font-size:1.3rem}
 .promo h3{font-size:1.35rem;text-transform:uppercase}
 .promo ul{margin:0;padding:0;list-style:none;color:var(--muted);font-size:.93rem}
 .promo ul li::before{content:"— ";color:var(--gold)}
 .promo-range{margin-top:auto}
 .promo-range .from{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.1em}
-.promo-price{font-family:Georgia,"Times New Roman",Times,serif;font-size:1.9rem;color:var(--gold2);line-height:1.15}
+.promo-price{font-family:Georgia,"Times New Roman",Times,serif;font-size:1.65rem;color:var(--gold2);line-height:1.15}
 .promo-save{color:#9fe8bb;font-weight:700;font-size:.9rem}
 .promo-normal{color:var(--muted);font-size:.88rem}
 .promo-normal s{text-decoration-color:var(--gold-dim)}
-.promo-why{color:var(--white);font-size:.94rem;margin:8px 0 0}
-.promo-why strong{color:var(--gold2)}
-.promo-examples{display:grid;gap:0;margin-top:14px}
-.promo-example{border-top:1px solid var(--line-soft);padding:12px 0}
-.promo-example-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-.promo-example-head span{color:var(--gold2);font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
-.promo-example-head strong{font-family:Georgia,"Times New Roman",Times,serif;font-size:1.35rem;color:var(--gold2);white-space:nowrap}
-.promo-example p{margin:5px 0 0;color:var(--muted);font-size:.9rem}
-.promo-example .promo-math{color:var(--white)}
-.promo-example .promo-math .save{color:#9fe8bb;font-weight:700}
-.promo-mix{margin:2px 0 0;color:var(--muted);font-size:.9rem}
-.promo-mix strong{color:var(--gold2)}
-.promo-price-key{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;padding:0;list-style:none}
-.promo-price-key li{border:1px solid var(--line-soft);border-radius:999px;padding:8px 13px;color:var(--muted);font-size:.88rem;background:rgba(255,255,255,.02)}
+.promo-includes{color:var(--muted);font-size:.93rem;margin:0}
+.promo-why{color:var(--muted);font-size:.9rem;margin:2px 0 0}
+.promo-examples{display:grid;gap:0;margin:6px 0 12px}
+.promo-example{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-top:1px solid var(--line-soft);padding:9px 0}
+.promo-example span{color:var(--white);font-size:.92rem}
+.promo-example strong{font-family:Georgia,"Times New Roman",Times,serif;font-size:1.3rem;color:var(--gold2);white-space:nowrap}
+.promo-price-key{margin:14px 0 0;color:var(--muted);font-size:.9rem;line-height:1.9}
 .promo-price-key strong{color:var(--gold2);white-space:nowrap}
 .rule-note{margin-top:22px;border:1px dashed var(--line);border-radius:var(--radius);padding:16px 20px;color:var(--muted);font-size:.94rem}
 .rule-note strong{color:var(--gold2)}
@@ -495,14 +488,8 @@ footer p{margin:6px 0;font-size:.92rem}
       <div class="eyebrow">Temporada navideña</div>
       <h2>Promociones especiales</h2>
       <div class="gold-rule"></div>
-      <p><strong>¿Por qué cada combo muestra un rango y no un solo precio?</strong> Porque tú eliges las piezas y no todas cuestan lo mismo. Si eliges lo más económico pagas el precio bajo; si eliges gorras especiales o polos pagas el precio alto; y si mezclas, tu total queda en medio. En cada combo te mostramos el desglose de ambos extremos, ya con el 10% de descuento en mercancía aplicado, y el precio exacto de tu elección se calcula solo en el carrito.</p>
-      <ul class="promo-price-key" aria-label="Precio de Navidad de cada pieza">
-        <li>Gorra <strong id="promoKeyGorra">$429</strong></li>
-        <li>Gorra especial <strong id="promoKeyEspecial">$500</strong></li>
-        <li>Playera cuello redondo <strong id="promoKeyPlayera">$260</strong></li>
-        <li>Polo <strong id="promoKeyPolo">$420</strong></li>
-        <li>Corte <strong id="promoKeyCorte">$150</strong> · sin descuento</li>
-      </ul>
+      <p>El precio final depende de las piezas que elijas. Tu total exacto se calcula en el carrito, ya con el 10% en mercancía.</p>
+      <p class="promo-price-key" aria-label="Precio de Navidad de cada pieza">Gorra clásica <strong id="promoKeyGorra">$429</strong> · Gorra especial <strong id="promoKeyEspecial">$500</strong> · Playera cuello redondo <strong id="promoKeyPlayera">$260</strong> · Polo <strong id="promoKeyPolo">$420</strong> · Corte <strong id="promoKeyCorte">$150</strong></p>
     </div>
     <div class="promo-grid" id="promoGrid"></div>
     <div class="rule-note" id="ruleNote"></div>
@@ -1526,86 +1513,38 @@ function renderPromos(){
   $("#promoKeyPlayera").textContent = money(ex.playera.min);
   $("#promoKeyPolo").textContent = money(ex.playera.max);
   $("#promoKeyCorte").textContent = money(ex.corte);
-  function pieceText(qty, one, many, price){
-    return qty + " " + (qty === 1 ? one : many) + " de " + money(price) +
-      (qty > 1 ? " c/u" : "");
-  }
-  function scenarioPieces(promo, sc){
+  function comboLabel(promo, pick){
     var parts = [];
-    if(promo.gorras) parts.push(sc.pick === "min"
-      ? pieceText(promo.gorras, "gorra", "gorras", sc.gorraPrice)
-      : pieceText(promo.gorras, "gorra especial", "gorras especiales", sc.gorraPrice));
-    if(promo.playeras) parts.push(sc.pick === "min"
-      ? pieceText(promo.playeras, "playera cuello redondo", "playeras cuello redondo", sc.playeraPrice)
-      : pieceText(promo.playeras, "polo", "polos", sc.playeraPrice));
-    if(promo.corte) parts.push("1 corte de " + money(sc.cutPrice) + " (sin descuento)");
-    return parts.join(" + ");
-  }
-  function scenarioMath(promo, sc){
-    var c = sc.calc;
-    /* calc() redondea el total de mercancía hacia arriba al
-       peso; cuando eso mueve el resultado se dice, para que
-       la cuenta cuadre con lo que muestra el carrito. */
-    var exact = c.merchSubtotal - c.discountExact;
-    var rounded = c.applies && Math.abs(c.merchTotal - exact) > 0.001
-      ? " (redondeado al peso, igual que en el carrito)" : "";
-    var math = "La mercancía suma " + money(c.merchSubtotal) +
-      " y con el " + pct + "% de descuento queda en " + money(c.merchTotal) + rounded + ".";
-    if(promo.corte) math += " Más el corte de " + money(c.cutSubtotal) +
-      " sin descuento: total " + money(c.total) + ".";
-    return math + ' <span class="save">Ahorras ' + money(c.savings) + ".</span>";
-  }
-  function maxChoiceText(promo){
-    var parts = [];
+    if(promo.corte) parts.push("corte");
     if(promo.gorras) parts.push(promo.gorras === 1
-      ? "la gorra especial" : "las " + promo.gorras + " gorras especiales");
+      ? (pick === "min" ? "gorra clásica" : "gorra especial")
+      : promo.gorras + (pick === "min" ? " gorras clásicas" : " gorras especiales"));
     if(promo.playeras) parts.push(promo.playeras === 1
-      ? "el polo" : "los " + promo.playeras + " polos");
-    return parts.join(" y ");
+      ? (pick === "min" ? "playera cuello redondo" : "polo")
+      : promo.playeras + (pick === "min" ? " playeras cuello redondo" : " polos"));
+    return "Con " + parts.join(" + ");
   }
   $("#promoGrid").innerHTML = PROMOS.map(function(promo, i){
     var r = promoRange(promo);
-    var includes = promo.items.split(" + ").map(function(s){ return "<li>" + esc(s) + "</li>"; }).join("");
     var range = r.min.calc.total === r.max.calc.total ? money(r.min.calc.total)
       : money(r.min.calc.total) + " – " + money(r.max.calc.total);
     return '<article class="promo">' +
       '<div class="eyebrow">' + pct + '% en mercancía</div>' +
       '<h3>' + esc(promo.name) + '</h3>' +
-      '<ul>' + includes + '</ul>' +
+      '<p class="promo-includes">' + esc(promo.items) + '</p>' +
       '<div class="promo-range">' +
-        '<div class="from">Precio final de este combo</div>' +
         '<div class="promo-price">' + range + ' <small style="font-size:.8rem">MXN</small></div>' +
-        '<p class="promo-why">Desde <strong>' + money(r.min.calc.total) + '</strong> si eliges lo más económico, ' +
-          'hasta <strong>' + money(r.max.calc.total) + '</strong> si eliges ' + maxChoiceText(promo) + '. ' +
-          'Es un rango porque no todas las piezas cuestan lo mismo: tú armas tu combo y el precio exacto se calcula solo en el carrito.</p>' +
-        '<div class="promo-normal">Cada pieza de mercancía estaba en <s>' + money(PRECIO_ANTERIOR) +
-          '</s>; los precios de los ejemplos ya son de Navidad.</div>' +
+        '<p class="promo-why">El precio final depende de las piezas que elijas.</p>' +
         '<div class="promo-examples">' +
-          '<div class="promo-example">' +
-            '<div class="promo-example-head"><span>Ejemplo más económico</span><strong>' + money(r.min.calc.total) + '</strong></div>' +
-            '<p>' + scenarioPieces(promo, r.min) + '.</p>' +
-            '<p class="promo-math">' + scenarioMath(promo, r.min) + '</p>' +
-          '</div>' +
-          '<div class="promo-example">' +
-            '<div class="promo-example-head"><span>Ejemplo de mayor precio</span><strong>' + money(r.max.calc.total) + '</strong></div>' +
-            '<p>' + scenarioPieces(promo, r.max) + '.</p>' +
-            '<p class="promo-math">' + scenarioMath(promo, r.max) + '</p>' +
-          '</div>' +
+          '<div class="promo-example"><span>' + comboLabel(promo, "min") + '</span><strong>' + money(r.min.calc.total) + '</strong></div>' +
+          '<div class="promo-example"><span>' + comboLabel(promo, "max") + '</span><strong>' + money(r.max.calc.total) + '</strong></div>' +
         '</div>' +
-        '<p class="promo-mix">' + (promo.gorras && promo.playeras
-          ? '¿Mezclas una pieza económica con una especial o un polo? '
-          : promo.gorras
-            ? '¿Mezclas una gorra de ' + money(r.min.gorraPrice) + ' con una especial? '
-            : '¿Mezclas una playera cuello redondo con un polo? ') +
-          'Tu total queda <strong>entre ' + money(r.min.calc.total) + ' y ' + money(r.max.calc.total) + '</strong>.</p>' +
       '</div>' +
       '<button class="btn btn-gold btn-block btn-sm" type="button" data-promo="' + i + '">Armar este combo</button>' +
     '</article>';
   }).join("");
-  $("#ruleNote").innerHTML = "<strong>Cómo se calcula:</strong> " + pct + "% de descuento en combos y en compras de " +
-    "2 o más piezas de mercancía (gorras, playeras y/o polos), sin acumular descuentos. Un solo artículo no lleva descuento " +
-    "y el corte de cabello (" + money(ex.corte) + ") siempre conserva su precio, sin descuento. " +
-    "Por eso cada combo es un rango: el total depende de las piezas que elijas, y el carrito te muestra tu precio exacto antes de pedir.";
+  $("#ruleNote").innerHTML = "<strong>10% en mercancía</strong> desde 2 piezas, sin acumular descuentos. " +
+    "El corte conserva su precio. Tu total exacto aparece en el carrito antes de pedir.";
   $("#heroDiscount").textContent = pct + "% OFF";
   $("#heroDiscountText").textContent = "En combos y en compras de 2 o más artículos de mercancía. Sin acumular descuentos.";
   $("#perkDiscount").textContent = pct + "% en mercancía desde 2 artículos.";
