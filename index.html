@@ -116,6 +116,22 @@ h1,h2,h3{font-family:Georgia,"Times New Roman",Times,serif;font-weight:400;lette
 .stepper button{width:40px;height:40px;background:transparent;border:0;color:var(--gold2);font-size:1.15rem;font-weight:800}
 .stepper button:hover{background:rgba(201,164,92,.14)}
 .stepper output{min-width:34px;text-align:center;font-weight:800}
+.stepper button:disabled{opacity:.32;cursor:not-allowed;background:transparent}
+.unique-note{color:var(--gold2);font-size:.82rem;font-weight:800;letter-spacing:.02em;white-space:nowrap}
+.size-picker{display:grid;gap:8px}
+.size-label{font-size:.76rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.size-chips{display:flex;flex-wrap:wrap;gap:8px}
+.size-chip{border:1px solid var(--line-soft);background:#0d0d0d;color:var(--muted);border-radius:999px;
+  padding:10px 16px;min-height:44px;font-weight:800;font-size:.86rem;transition:border-color .18s,color .18s,background .18s}
+.size-chip:hover{border-color:var(--gold);color:var(--gold2)}
+.size-chip[aria-pressed="true"]{background:linear-gradient(135deg,var(--gold2),var(--gold) 60%,#a8834a);color:#1a1305;border-color:transparent}
+.size-chip:disabled{opacity:.4;cursor:not-allowed}
+.item-actions .size-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.item-actions .size-chip{padding:10px 6px}
+.builder-row .size-chips{flex:1 1 250px;justify-content:flex-end}
+.cart-size-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:9px}
+.cart-size-row label{font-size:.76rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.cart-unique-note{color:var(--gold2);font-size:.8rem;font-weight:700}
 .btn-block{width:100%}
 .btn-sm{padding:11px 18px;min-height:44px;font-size:.74rem}
 
@@ -150,7 +166,7 @@ h1,h2,h3{font-family:Georgia,"Times New Roman",Times,serif;font-weight:400;lette
 .builder{display:grid;grid-template-columns:1.15fr .85fr;gap:24px;align-items:start}
 .builder-panel,.summary{background:var(--panel);border:1px solid var(--line-soft);border-radius:var(--radius);padding:24px}
 .builder-panel h3,.summary h3{font-size:1.25rem;text-transform:uppercase;margin-bottom:6px}
-.builder-row{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line-soft)}
+.builder-row{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line-soft);flex-wrap:wrap}
 .builder-row img{width:64px;height:64px;object-fit:cover;border-radius:12px;border:1px solid var(--line-soft)}
 .builder-row .info{flex:1;min-width:0}
 .builder-row .info strong{display:block}
@@ -370,6 +386,8 @@ footer p{margin:6px 0;font-size:.92rem}
   .price-chip{font-size:.74rem;padding:6px 11px}
   .piece-chips{grid-template-columns:1fr}
   .group-card .item-actions .qty-row{flex-direction:row;align-items:center}
+  .builder-row .size-chips{flex-basis:100%;justify-content:flex-start;padding-left:78px}
+  .builder-row .size-chip{padding:9px 12px;font-size:.82rem}
   .price-rule{font-size:.9rem;padding:12px 14px}
 }
 @media (prefers-reduced-motion:reduce){
@@ -457,7 +475,7 @@ footer p{margin:6px 0;font-size:.92rem}
       <div class="eyebrow">A tu manera</div>
       <h2>Arma tu combo</h2>
       <div class="gold-rule"></div>
-      <p>Combina gorras y playeras, suma tu corte si quieres, y mira en vivo tu descuento, tu ahorro y tu anticipo de apartado. Los artículos individuales que agregues desde el catálogo también se suman a tu carrito con el mismo descuento.</p>
+      <p>Combina gorras y playeras, suma tu corte si quieres, y mira en vivo tu descuento, tu ahorro y tu anticipo de apartado. Cada gorra es pieza única por modelo; en playeras y polos hay una pieza por talla (Chica, Mediana y Grande). Los artículos individuales que agregues desde el catálogo también se suman a tu carrito con el mismo descuento.</p>
     </div>
     <div class="builder" id="comboBuilder">
       <div class="builder-panel">
@@ -548,7 +566,7 @@ footer p{margin:6px 0;font-size:.92rem}
       <div class="eyebrow">Información del catálogo</div>
       <h2>Gorras, playeras y polos</h2>
       <div class="gold-rule"></div>
-      <p>Las 15 gorras se muestran una por una con su foto individual, su código y su precio exacto: gorras $429 y especiales $500. Las playeras y polos aparecen en su foto grupal: elige la pieza exacta (izquierda, centro o derecha) y su precio se suma tal cual a tu combo, sin sorpresas.</p>
+      <p>Las 15 gorras se muestran una por una con su foto individual, su código y su precio exacto: gorras $429 y especiales $500, una sola pieza por modelo. Las playeras y polos aparecen en su foto grupal: elige la pieza exacta (izquierda, centro o derecha) y su talla —Chica, Mediana o Grande, una pieza por talla— y su precio se suma tal cual a tu combo, sin sorpresas.</p>
     </div>
     <div class="price-rule" id="priceRule"></div>
     <a class="btn btn-gold" href="#productos">Ver los productos <span class="btn-arrow" aria-hidden="true">↑</span></a>
@@ -862,8 +880,8 @@ if(clearSavedCapCart){
   cart = cart.filter(function(e){ return !/^g-\d+$/.test(e.id); });
   saveJSON(LS_CART, cart);
 }
-var builderQty = {};                        /* id -> cantidad */
-var cardQty = {};                           /* id -> cantidad en tarjeta */
+var builderQty = {};                        /* gorra: id -> 0/1 · playera/polo: "id|talla" -> 1 */
+var cardSize = {};                          /* id de playera/polo -> talla elegida en su tarjeta */
 var adminUnlocked = false;
 
 var PROMOS = [
@@ -890,11 +908,68 @@ function anyById(id){ return productById(id) || itemById(id); }
 function hasPrice(p){ return p && p.price !== null && p.price !== "" && Number(p.price) > 0; }
 var itemFilter = "todo";
 function isOut(p){ return p.soldOut || (p.stock !== null && p.stock !== "" && Number(p.stock) <= 0); }
+/* Piezas únicas: hay UNA gorra por modelo (G-01 a G-15) y
+   UNA playera/polo por modelo y talla (Chica, Mediana,
+   Grande). Ninguna cantidad de mercancía puede pasar de 1
+   por modelo (gorras) o por modelo+talla (playeras/polos),
+   sin importar existencias capturadas en el panel. */
+var SIZES = ["Chica", "Mediana", "Grande"];
+function needsSize(p){ return !!p && (p.category === "playera" || p.category === "polo"); }
+function isUniqueMerch(p){
+  return !!p && (p.category === "gorra" || needsSize(p));
+}
+function validSize(size){ return SIZES.indexOf(size) >= 0 ? size : ""; }
+function variantKey(id, size){ return id + "|" + (size || ""); }
+function parseVariantKey(key){
+  key = String(key || "");
+  var i = key.lastIndexOf("|");
+  return i < 0 ? {id:key, size:""} : {id:key.slice(0, i), size:key.slice(i + 1)};
+}
+function cartEntryFor(id, size){
+  var key = variantKey(id, size || "");
+  return cart.filter(function(e){ return variantKey(e.id, e.size || "") === key; })[0] || null;
+}
+function isInCart(id, size){ return !!cartEntryFor(id, size); }
 function maxQty(p){
+  if(isUniqueMerch(p)) return 1;
   var m = 20;
   if(p && p.stock !== null && p.stock !== "" && Number(p.stock) > 0) m = Math.min(m, Number(p.stock));
   return m;
 }
+/* Normaliza cualquier carrito guardado: gorras y
+   playeras/polos quedan en 1 por modelo (y talla), los
+   duplicados se fusionan y una playera/polo vieja sin
+   talla queda con talla por elegir en el carrito (no se
+   le inventa una). El corte conserva su cantidad. */
+function normalizeCartEntries(list){
+  if(!Array.isArray(list)) return [];
+  var seen = {}, result = [];
+  list.forEach(function(raw){
+    if(!raw || typeof raw.id !== "string" || !raw.id) return;
+    if(raw.id === "corte"){
+      var cut = result.filter(function(e){ return e.id === "corte"; })[0];
+      var q = Math.max(1, Math.min(20, Number(raw.qty) || 1));
+      if(cut) cut.qty = Math.min(20, cut.qty + q);
+      else result.push({id:"corte", qty:q});
+      return;
+    }
+    var p = anyById(raw.id);
+    if(!p) return;
+    var size = needsSize(p) ? (validSize(raw.size) || null) : null;
+    var key = variantKey(p.id, size || "");
+    if(seen[key]) return;
+    seen[key] = true;
+    var entry = {id:p.id, qty:1};
+    if(needsSize(p)) entry.size = size;
+    result.push(entry);
+  });
+  return result;
+}
+(function normalizeSavedCart(){
+  var before = JSON.stringify(cart);
+  cart = normalizeCartEntries(cart);
+  if(JSON.stringify(cart) !== before) saveJSON(LS_CART, cart);
+})();
 var toastTimer = null;
 function toast(msg){
   var t = $("#toast"); t.textContent = msg; t.classList.add("show");
@@ -935,13 +1010,22 @@ function calc(items){
   };
 }
 function itemsFromSelection(sel){
-  /* sel: {productId: qty, corte: bool} */
+  /* sel: {entries:[{id, size}], corte: bool}. Cada entrada
+     es una pieza única: gorra por modelo, playera/polo por
+     modelo+talla, siempre cantidad 1. */
   var items = [];
-  Object.keys(sel).forEach(function(id){
-    if(id === "corte"){ if(sel.corte) items.push({id:"corte", name:"Corte de cabello", price:Number(state.config.cutPrice)||0, qty:1, isCut:true}); return; }
-    var p = productById(id), q = Number(sel[id]) || 0;
-    if(p && q > 0) items.push({id:p.id, name:p.name, price:Number(p.price)||0, qty:q, isCut:false, cost:Number(p.cost)||0});
+  (sel.entries || []).forEach(function(entry){
+    var p = productById(entry.id);
+    if(!p) return;
+    var size = needsSize(p) ? validSize(entry.size) : "";
+    if(needsSize(p) && !size) return;
+    items.push({id:p.id,
+      name:p.name + (size ? " · Talla " + size : ""),
+      price:Number(p.price)||0, qty:1, isCut:false,
+      cost:Number(p.cost)||0, category:p.category, size:size || null});
   });
+  if(sel.corte) items.push({id:"corte", name:"Corte de cabello",
+    price:Number(state.config.cutPrice)||0, qty:1, isCut:true, category:"corte", size:null});
   return items;
 }
 function summaryHTML(c, opts){
@@ -995,16 +1079,19 @@ function waLink(message){
   return "https://api.whatsapp.com/send?phone=" + whatsappNumber() +
     "&text=" + encodeURIComponent(message);
 }
-function consultMessage(pi){
+function consultMessage(pi, size){
   if(pi.category === "gorra" && !hasPrice(pi)){
     return "Hola, me interesa la gorra " + pi.code + " de la Christmas Edition (" + pi.desc +
       "). ¿Me confirmas precio y disponibilidad? ¡Gracias!";
   }
   var meta = pieceMeta(pi);
+  var sizeText = needsSize(pi)
+    ? (validSize(size) ? ", talla " + size : ", tallas Chica, Mediana y Grande")
+    : "";
   var label = meta
     ? pi.code + " · Playera " + meta.type.toLowerCase() + " (" + meta.pos.toLowerCase() +
-      " en la foto, " + pi.desc + ", " + money(pi.price) + " MXN)"
-    : pi.name + " (" + pi.desc + ", " + money(pi.price) + " MXN)";
+      " en la foto, " + pi.desc + sizeText + ", " + money(pi.price) + " MXN)"
+    : pi.name + " (" + pi.desc + sizeText + ", " + money(pi.price) + " MXN)";
   return "Hola, quiero consultar disponibilidad de: " + label +
     " del catálogo Christmas Edition. ¿Tienen existencias? ¡Gracias!";
 }
@@ -1015,7 +1102,16 @@ function orderMessage(items, c, kind){
   else lines.push("Hola, quiero realizar un pedido de Christmas Edition.");
   lines.push("", "Mi selección:");
   items.forEach(function(it){
-    lines.push("- " + it.name + (it.qty > 1 ? " x" + it.qty : "") + ": " + money(it.price * it.qty) + " MXN");
+    /* La mercancía es pieza única: nunca sale cantidad
+       mayor a 1 por modelo (gorra) o modelo+talla
+       (playera/polo), y la talla siempre va en el mensaje. */
+    var qty = it.isCut ? (Number(it.qty) || 1) : 1;
+    var name = it.name;
+    if(!it.isCut && (it.category === "playera" || it.category === "polo") &&
+       name.indexOf("Talla") < 0 && name.indexOf("talla") < 0){
+      name += " · Talla " + (validSize(it.size) || "por confirmar");
+    }
+    lines.push("- " + name + (qty > 1 ? " x" + qty : "") + ": " + money(it.price * qty) + " MXN");
   });
   lines.push("", "Precio individual: " + money(c.subtotal) + " MXN");
   if(c.applies) lines.push("Descuento " + c.pct + "% en mercancía: −" + money(c.savings) + " MXN");
@@ -1037,7 +1133,9 @@ function recordOrder(data){
     date: new Date().toISOString(),
     kind: data.kind || "pedido",
     items: data.items.map(function(it){
-      return {id:it.id, name:it.name, price:it.price, qty:it.qty, isCut:!!it.isCut, cost:it.cost||0};
+      return {id:it.id, name:it.name, price:it.price,
+        qty:it.isCut ? it.qty : 1, isCut:!!it.isCut, cost:it.cost||0,
+        category:it.category || null, size:it.size || null};
     }),
     subtotal: data.calc.subtotal, discount: data.calc.savings,
     total: data.calc.total, deposit: data.calc.deposit, balance: data.calc.balance,
@@ -1049,6 +1147,8 @@ function recordOrder(data){
 /* ---------- Render público ---------- */
 function stockTag(p){
   if(isOut(p)) return '<span class="stock-tag out">Agotado</span>';
+  if(p.category === "gorra") return '<span class="stock-tag">Pieza única</span>';
+  if(needsSize(p)) return '<span class="stock-tag">1 por talla</span>';
   if(p.stock === null || p.stock === "") return '<span class="stock-tag">Por confirmar</span>';
   return '<span class="stock-tag">Disponible · ' + esc(p.stock) + ' en existencia</span>';
 }
@@ -1129,17 +1229,14 @@ function specialChipHTML(p){
   return "";
 }
 function itemActionsHTML(p, inLightbox){
-  var q = cardQty[p.id] || 1, out = isOut(p), priced = hasPrice(p);
+  var out = isOut(p), priced = hasPrice(p), inCart = isInCart(p.id);
   var html = "";
   if(priced){
-    html += '<div class="qty-row"><label>Cantidad</label>' +
-      '<span class="stepper">' +
-        '<button type="button" data-card-dec="' + p.id + '" aria-label="Quitar uno de ' + esc(p.name) + '">−</button>' +
-        '<output id="cardQty-' + p.id + (inLightbox ? "-lb" : "") + '">' + q + '</output>' +
-        '<button type="button" data-card-inc="' + p.id + '" aria-label="Agregar uno de ' + esc(p.name) + '">+</button>' +
-      '</span></div>';
+    html += '<div class="qty-row"><label>Pieza única</label>' +
+      '<span class="unique-note">1 por modelo</span></div>';
     html += '<button class="btn btn-gold btn-block btn-sm" type="button" data-add-cart="' + p.id + '"' +
-      (out ? " disabled" : "") + '>' + (out ? "Agotado" : "Agregar al combo") + '</button>';
+      (out ? " disabled" : "") + '>' +
+      (out ? "Agotado" : (inCart ? "Ya está en tu carrito · Pieza única" : "Agregar al combo")) + '</button>';
   }
   html += '<a class="btn ' + (priced ? "btn-ghost" : "btn-gold") + ' btn-block btn-sm" href="' + esc(waLink(consultMessage(p))) + '">' +
     (p.category === "gorra" && !priced ? "Consultar esta gorra" : "Consultar disponibilidad") + '</a>';
@@ -1176,22 +1273,28 @@ function groupActionsHTML(group, inLightbox){
   var sel = selectedPiece(group);
   if(!sel) return "";
   var p = sel.item, meta = pieceMeta(p), out = isOut(p);
-  var q = cardQty[p.id] || 1;
+  var size = validSize(cardSize[p.id]);
+  var inCart = !!size && isInCart(p.id, size);
   return '<div class="selected-piece">' +
       '<span class="sp-name">' + esc(p.code) + ' · ' + esc(meta.type) +
         ' <span>(' + esc(sel.pos.toLowerCase()) + ' en la foto · ' + esc(p.desc) + ')</span></span>' +
       '<span class="sp-price">' + money(p.price) + ' <small>MXN</small></span>' +
     '</div>' +
     '<div class="item-actions">' +
-      '<div class="qty-row"><label>Cantidad</label>' +
-        '<span class="stepper">' +
-          '<button type="button" data-card-dec="' + p.id + '" aria-label="Quitar una pieza ' + esc(p.code) + '">−</button>' +
-          '<output id="cardQty-' + p.id + (inLightbox ? "-lb" : "") + '">' + q + '</output>' +
-          '<button type="button" data-card-inc="' + p.id + '" aria-label="Agregar una pieza ' + esc(p.code) + '">+</button>' +
-        '</span></div>' +
+      '<div class="size-picker"><span class="size-label">Talla · 1 pieza por talla</span>' +
+        '<div class="size-chips" role="group" aria-label="Elegir talla de ' + esc(p.code) + '">' +
+        SIZES.map(function(sz){
+          return '<button class="size-chip" type="button" data-card-size="' + p.id + '|' + sz + '"' +
+            ' aria-pressed="' + (size === sz) + '"' + (out ? " disabled" : "") + '>' + sz + '</button>';
+        }).join("") +
+        '</div></div>' +
       '<button class="btn btn-gold btn-block btn-sm" type="button" data-add-cart="' + p.id + '"' +
-        (out ? " disabled" : "") + '>' + (out ? "Pieza agotada" : "Agregar al combo · " + money(p.price)) + '</button>' +
-      '<a class="btn btn-ghost btn-block btn-sm" href="' + esc(waLink(consultMessage(p))) + '">Consultar disponibilidad</a>' +
+        ' data-add-size="' + esc(size) + '"' + ((out || !size) ? " disabled" : "") + '>' +
+        (out ? "Pieza agotada"
+          : (!size ? "Elige una talla"
+          : (inCart ? "Ya está en tu carrito · Talla " + size
+          : "Agregar al combo · Talla " + size + " · " + money(p.price)))) + '</button>' +
+      '<a class="btn btn-ghost btn-block btn-sm" href="' + esc(waLink(consultMessage(p, size))) + '">Consultar disponibilidad</a>' +
     '</div>';
 }
 function groupCardHTML(group){
@@ -1226,7 +1329,8 @@ function renderItems(){
     '<span>Gorras <strong>' + money(gorraMin) + '</strong> · Especiales <strong>' + money(gorraMax) + '</strong></span>' +
     '<span>Cuello redondo <strong>' + money(cuello ? cuello.price : 260) + '</strong></span>' +
     '<span>Tipo polo <strong>' + money(polo ? polo.price : 420) + '</strong></span>' +
-    '<span>El precio exacto se confirma al elegir la pieza y ese es el que suma tu combo.</span>';
+    '<span>El precio exacto se confirma al elegir la pieza y ese es el que suma tu combo.</span>' +
+    '<span><strong>Piezas únicas:</strong> 1 gorra por modelo · 1 playera/polo por talla.</span>';
   var html = "";
   if(itemFilter === "todo" || itemFilter === "gorra") html += gorras.map(gorraCardHTML).join("");
   if(itemFilter === "todo" || itemFilter === "playeras") html += GROUPS.map(groupCardHTML).join("");
@@ -1334,32 +1438,54 @@ function renderPromos(){
   $("#heroDiscount").textContent = pct + "% OFF";
   $("#heroDiscountText").textContent = "En combos y en compras de 2 o más artículos de mercancía. Sin acumular descuentos.";
   $("#perkDiscount").textContent = pct + "% en mercancía desde 2 artículos.";
-  $("#builderHint").textContent = "Con 2 o más artículos de mercancía se aplica automáticamente el " + pct + "% de descuento.";
+  $("#builderHint").textContent = "Con 2 o más artículos de mercancía se aplica automáticamente el " + pct + "% de descuento. " +
+    "Cada gorra es pieza única por modelo; en playeras y polos elige talla, una pieza por talla.";
 }
 function builderSelection(){
-  var sel = {};
-  state.products.forEach(function(p){ sel[p.id] = builderQty[p.id] || 0; });
-  sel.corte = $("#builderCorte").checked;
-  return sel;
+  var entries = [];
+  state.products.forEach(function(p){
+    if(needsSize(p)){
+      SIZES.forEach(function(sz){
+        if(builderQty[variantKey(p.id, sz)]) entries.push({id:p.id, size:sz});
+      });
+    } else if(builderQty[p.id] > 0){
+      entries.push({id:p.id, size:null});
+    }
+  });
+  return {entries:entries, corte:$("#builderCorte").checked};
 }
 function renderBuilder(){
   $("#builderRows").innerHTML = state.products.map(function(p){
-    var q = builderQty[p.id] || 0, out = isOut(p);
+    var out = isOut(p), controls = "";
+    if(needsSize(p)){
+      controls = '<div class="size-chips" role="group" aria-label="Elegir tallas de ' + esc(p.name) + '">' +
+        SIZES.map(function(sz){
+          var on = !!builderQty[variantKey(p.id, sz)];
+          return '<button class="size-chip" type="button" data-build-size="' + p.id + '|' + sz + '"' +
+            ' aria-pressed="' + on + '" aria-label="' + (on ? "Quitar" : "Agregar") + ' ' +
+            esc(p.name) + ' talla ' + sz + '"' + (out ? " disabled" : "") + '>' + sz + '</button>';
+        }).join("") + '</div>';
+    } else {
+      var q = Math.min(1, builderQty[p.id] || 0);
+      controls = '<span class="stepper">' +
+        '<button type="button" data-build-dec="' + p.id + '" aria-label="Quitar ' + esc(p.name) + '">−</button>' +
+        '<output>' + q + '</output>' +
+        '<button type="button" data-build-inc="' + p.id + '" aria-label="Agregar ' + esc(p.name) +
+          ' (pieza única, máximo 1)"' + ((out || q >= 1) ? " disabled" : "") + '>+</button>' +
+      '</span>';
+    }
     return '<div class="builder-row">' +
       '<img src="' + esc(resolveImg(p.img)) + '" alt="' + esc(p.name) + '">' +
       '<div class="info"><strong>' + esc(p.name) + (out ? ' · <span style="color:#ffb3ab">Agotado</span>' : "") + '</strong>' +
-      '<span>' + money(p.price) + ' MXN</span></div>' +
-      '<span class="stepper">' +
-        '<button type="button" data-build-dec="' + p.id + '" aria-label="Quitar ' + esc(p.name) + '">−</button>' +
-        '<output>' + q + '</output>' +
-        '<button type="button" data-build-inc="' + p.id + '" aria-label="Agregar ' + esc(p.name) + '"' + (out ? " disabled" : "") + '>+</button>' +
-      '</span></div>';
+      '<span>' + money(p.price) + ' MXN · ' +
+        (needsSize(p) ? "1 pieza por talla" : "Pieza única") + '</span></div>' +
+      controls + '</div>';
   }).join("");
   $("#builderCortePrice").textContent = money(state.config.cutPrice) + " MXN · sin descuento · anticipo " + money(state.config.cutDeposit);
   var items = itemsFromSelection(builderSelection());
   var c = calc(items);
   $("#builderSummary").innerHTML = items.length ? summaryHTML(c)
-    : '<p class="empty">Agrega gorras o playeras con los botones + para ver tu precio, descuento y anticipo en vivo.</p>';
+    : '<p class="empty">Agrega una gorra o elige las tallas de tu playera/polo para ver tu precio, descuento y anticipo en vivo.</p>';
   $("#builderAddCart").disabled = !items.length;
   var bw = $("#builderWhats");
   bw.href = waLink(items.length ? orderMessage(items, c, "combo") : WA_GENERAL_MESSAGE);
@@ -1391,33 +1517,77 @@ function cartItems(){
   var items = [];
   cart.forEach(function(entry){
     if(entry.id === "corte"){
-      items.push({id:"corte", name:"Corte de cabello", price:Number(state.config.cutPrice)||0, qty:entry.qty, isCut:true, cost:0});
+      items.push({id:"corte", key:variantKey("corte"), name:"Corte de cabello",
+        price:Number(state.config.cutPrice)||0, qty:entry.qty, isCut:true, cost:0,
+        category:"corte", size:null});
     } else {
       var p = anyById(entry.id);
-      if(p && hasPrice(p)) items.push({id:p.id,
-        name:(function(){
+      if(p && hasPrice(p)){
+        var size = needsSize(p) ? (validSize(entry.size) || null) : null;
+        var baseName = (function(){
           var meta = p.code ? pieceMeta(p) : null;
           if(meta) return p.code + " · Playera " + meta.type.toLowerCase() +
             " (" + meta.pos.toLowerCase() + " en la foto, " + p.desc + ")";
           return p.name + (p.desc ? " (" + p.desc + ")" : "");
-        })(),
-        price:Number(p.price)||0, qty:entry.qty, isCut:false,
-        cost:Number(p.cost)||0, category:p.category, img:p.img, isItem:!!p.code});
+        })();
+        items.push({id:p.id, key:variantKey(p.id, size || ""),
+          name:baseName + (needsSize(p)
+            ? " · Talla " + (size || "por confirmar") : ""),
+          price:Number(p.price)||0, qty:1, isCut:false,
+          cost:Number(p.cost)||0, category:p.category, img:p.img,
+          isItem:!!p.code, size:size});
+      }
     }
   });
   return items;
 }
-function addToCart(id, qty){
-  qty = Math.max(1, Math.min(20, Number(qty)||1));
-  var entry = cart.filter(function(e){ return e.id === id; })[0];
+function addToCart(id, qty, size){
   var p = id === "corte" ? null : anyById(id);
-  var cap = p ? maxQty(p) : 20;
-  if(entry) entry.qty = Math.min(cap, entry.qty + qty);
-  else cart.push({id:id, qty:Math.min(cap, qty)});
+  if(id === "corte"){
+    qty = Math.max(1, Math.min(20, Number(qty)||1));
+    var cut = cartEntryFor("corte");
+    if(cut) cut.qty = Math.min(20, cut.qty + qty);
+    else cart.push({id:"corte", qty:qty});
+    saveJSON(LS_CART, cart);
+    renderCart();
+    return {added:true, duplicate:false};
+  }
+  if(!p) return {added:false, duplicate:false};
+  var sz = needsSize(p) ? validSize(size) : "";
+  if(needsSize(p) && !sz) return {added:false, duplicate:false, needsSize:true};
+  var existing = cartEntryFor(id, sz);
+  if(existing){
+    /* Pieza única: ya está en el carrito y se queda en 1. */
+    existing.qty = 1;
+    saveJSON(LS_CART, cart);
+    renderCart();
+    return {added:false, duplicate:true};
+  }
+  var entry = {id:id, qty:1};
+  if(needsSize(p)) entry.size = sz;
+  cart.push(entry);
   saveJSON(LS_CART, cart);
   renderCart();
+  return {added:true, duplicate:false};
+}
+function refreshAddButtons(){
+  document.querySelectorAll("[data-add-cart]").forEach(function(btn){
+    var p = anyById(btn.getAttribute("data-add-cart"));
+    if(!p || isOut(p)) return;
+    if(needsSize(p)){
+      var size = validSize(btn.getAttribute("data-add-size"));
+      btn.disabled = !size;
+      btn.textContent = !size ? "Elige una talla"
+        : (isInCart(p.id, size) ? "Ya está en tu carrito · Talla " + size
+        : "Agregar al combo · Talla " + size + " · " + money(p.price));
+    } else {
+      btn.textContent = isInCart(p.id)
+        ? "Ya está en tu carrito · Pieza única" : "Agregar al combo";
+    }
+  });
 }
 function renderCart(){
+  refreshAddButtons();
   var items = cartItems();
   var count = items.reduce(function(s,it){ return s + it.qty; }, 0);
   $("#cartCount").textContent = count;
@@ -1442,38 +1612,61 @@ function renderCart(){
         return '<option value="' + p.id + '"' + (p.id === it.id ? " selected" : "") + (isOut(p) && p.id !== it.id ? " disabled" : "") + '>' +
           esc(p.name) + " · " + money(p.price) + (isOut(p) ? " (agotado)" : "") + '</option>';
       }).join("");
-      modelSelect = '<select data-cart-model="' + it.id + '" aria-label="Cambiar modelo de ' + esc(it.name) + '">' + options + '</select>';
+      modelSelect = '<select data-cart-model="' + esc(it.key) + '" aria-label="Cambiar modelo de ' + esc(it.name) + '">' + options + '</select>';
     } else {
       modelSelect = '<strong>Corte de cabello</strong>';
     }
     var thumb = it.isCut
       ? '<div class="thumb" style="width:58px;height:58px;border-radius:10px;border:1px solid var(--line);display:grid;place-items:center;color:var(--gold2)">✂</div>'
       : '<img src="' + esc(resolveImg(it.img)) + '" alt="' + esc(it.name) + '">';
+    var sizeSelect = "";
+    if(!it.isCut && (it.category === "playera" || it.category === "polo")){
+      sizeSelect = '<div class="cart-size-row"><label>Talla</label>' +
+        '<select data-cart-size="' + esc(it.key) + '" aria-label="Elegir talla de ' + esc(it.name) + '">' +
+          '<option value=""' + (!it.size ? " selected" : "") + '>Elige talla</option>' +
+          SIZES.map(function(sz){
+            return '<option value="' + sz + '"' + (it.size === sz ? " selected" : "") + '>' + sz + '</option>';
+          }).join("") +
+        '</select><span class="cart-unique-note">Pieza única por talla</span></div>';
+    }
+    var uniqueNote = (!it.isCut && it.category === "gorra")
+      ? '<span class="cart-unique-note">Pieza única · 1 por modelo</span>' : "";
     return '<div class="cart-item">' + thumb +
-      '<div class="ci-info">' + modelSelect +
+      '<div class="ci-info">' + modelSelect + sizeSelect +
         '<div class="ci-row">' +
           '<span class="stepper">' +
-            '<button type="button" data-cart-dec="' + it.id + '" aria-label="Quitar uno">−</button>' +
+            '<button type="button" data-cart-dec="' + esc(it.key) + '" aria-label="' +
+              (it.isCut ? "Quitar uno" : "Quitar del carrito") + '">−</button>' +
             '<output>' + it.qty + '</output>' +
-            '<button type="button" data-cart-inc="' + it.id + '" aria-label="Agregar uno">+</button>' +
-          '</span>' +
+            '<button type="button" data-cart-inc="' + esc(it.key) + '" aria-label="' +
+              (it.isCut ? "Agregar uno" : "Pieza única: máximo 1") + '"' +
+              (it.isCut ? "" : " disabled") + '>+</button>' +
+          '</span>' + uniqueNote +
           '<span class="ci-price">' + money(it.price * it.qty) + '</span>' +
         '</div>' +
-        '<button class="remove-btn" type="button" data-cart-remove="' + it.id + '">Eliminar</button>' +
+        '<button class="remove-btn" type="button" data-cart-remove="' + esc(it.key) + '">Eliminar</button>' +
       '</div></div>';
   }).join("");
+  var missingSize = items.some(function(it){
+    return !it.isCut && (it.category === "playera" || it.category === "polo") && !it.size;
+  });
   foot.innerHTML = summaryHTML(c) +
+    (missingSize
+      ? '<p class="hint" style="color:var(--gold2);font-weight:700">Elige la talla pendiente de tu playera/polo para enviar tu pedido por WhatsApp.</p>'
+      : "") +
     '<div style="display:grid;gap:10px;margin-top:6px">' +
-      '<a class="btn btn-wa btn-block" id="cartWhats" href="' +
+      '<a class="btn btn-wa btn-block" id="cartWhats" aria-disabled="' + missingSize + '" href="' +
         esc(waLink(orderMessage(items, c, "pedido"))) + '">Solicitar pedido por WhatsApp</a>' +
-      '<a class="btn btn-gold btn-block" id="cartApartado" href="' +
+      '<a class="btn btn-gold btn-block" id="cartApartado" aria-disabled="' + missingSize + '" href="' +
         esc(waLink(orderMessage(items, c, "apartado"))) + '">Apartar con ' + state.config.depositPct + '% por WhatsApp</a>' +
       '<button class="btn btn-ghost btn-block btn-sm" type="button" id="cartClear">Vaciar carrito</button>' +
     '</div>';
-  $("#cartWhats").addEventListener("click", function(){
+  $("#cartWhats").addEventListener("click", function(ev){
+    if(missingSize){ ev.preventDefault(); toast("Elige la talla de tu playera/polo para enviar el pedido."); return; }
     recordOrder({kind:"pedido", items:items, calc:c});
   });
-  $("#cartApartado").addEventListener("click", function(){
+  $("#cartApartado").addEventListener("click", function(ev){
+    if(missingSize){ ev.preventDefault(); toast("Elige la talla de tu playera/polo para apartar."); return; }
     recordOrder({kind:"apartado", items:items, calc:c});
   });
   $("#cartClear").addEventListener("click", function(){
@@ -1495,7 +1688,7 @@ function closeCart(){
 
 /* ---------- Eventos públicos ---------- */
 document.addEventListener("click", function(ev){
-  var t = ev.target.closest("[data-card-inc],[data-card-dec],[data-add-cart],[data-item-tab],[data-lightbox],[data-lightbox-group],[data-piece-select],[data-promo],[data-build-inc],[data-build-dec],[data-cart-inc],[data-cart-dec],[data-cart-remove]");
+  var t = ev.target.closest("[data-card-size],[data-add-cart],[data-item-tab],[data-lightbox],[data-lightbox-group],[data-piece-select],[data-promo],[data-build-inc],[data-build-dec],[data-build-size],[data-cart-inc],[data-cart-dec],[data-cart-remove]");
   if(!t) return;
   if(t.hasAttribute("data-item-tab")){
     itemFilter = t.getAttribute("data-item-tab");
@@ -1513,29 +1706,36 @@ document.addEventListener("click", function(ev){
   if(t.hasAttribute("data-piece-select")){
     var parts = t.getAttribute("data-piece-select").split(":");
     var grp = groupById(parts[0]);
-    if(grp){ groupSel[grp.id] = parts[1]; refreshGroupSelection(grp); }
+    if(grp){ groupSel[grp.id] = parts[1]; refreshGroupSelection(grp); refreshAddButtons(); }
     return;
   }
-  if(t.hasAttribute("data-card-inc") || t.hasAttribute("data-card-dec")){
-    var id1 = t.getAttribute("data-card-inc") || t.getAttribute("data-card-dec");
-    var p1 = anyById(id1);
-    var cur = cardQty[id1] || 1;
-    cur += t.hasAttribute("data-card-inc") ? 1 : -1;
-    cardQty[id1] = Math.max(1, Math.min(maxQty(p1), cur));
-    ["cardQty-" + id1, "cardQty-" + id1 + "-lb"].forEach(function(oid){
-      var out = document.getElementById(oid);
-      if(out) out.textContent = cardQty[id1];
-    });
+  if(t.hasAttribute("data-card-size")){
+    var parsedSize = parseVariantKey(t.getAttribute("data-card-size"));
+    var pSize = anyById(parsedSize.id);
+    if(pSize && validSize(parsedSize.size)){
+      cardSize[pSize.id] = parsedSize.size;
+      var metaSize = pieceMeta(pSize);
+      if(metaSize) refreshGroupSelection(metaSize.group);
+      refreshAddButtons();
+    }
     return;
   }
   if(t.hasAttribute("data-add-cart")){
     var id2 = t.getAttribute("data-add-cart"), p2 = anyById(id2);
     if(p2 && isOut(p2)){ toast("Este artículo está agotado por el momento."); return; }
     if(p2 && !hasPrice(p2)){ toast("Consulta el precio de esta gorra por WhatsApp."); return; }
-    addToCart(id2, cardQty[id2] || 1);
+    var size2 = validSize(t.getAttribute("data-add-size") || cardSize[id2]);
+    if(p2 && needsSize(p2) && !size2){ toast("Elige una talla: Chica, Mediana o Grande."); return; }
+    var result2 = addToCart(id2, 1, size2);
     var meta2 = p2 && p2.code ? pieceMeta(p2) : null;
-    toast((meta2 ? p2.code + " · " + meta2.type + " (" + money(p2.price) + ")"
-      : (p2 ? p2.name : "Producto")) + " agregado a tu combo.");
+    var label2 = (meta2 ? p2.code + " · " + meta2.type + " (" + money(p2.price) + ")"
+      : (p2 ? p2.name : "Producto")) + (size2 ? " · Talla " + size2 : "");
+    if(result2.duplicate){
+      toast(label2 + " ya está en tu carrito. Es pieza única" +
+        (needsSize(p2) ? " por talla" : " por modelo") + ", así que quedó en 1.");
+    } else {
+      toast(label2 + " agregado a tu combo.");
+    }
     closeLightbox();
     openCart();
     return;
@@ -1543,18 +1743,36 @@ document.addEventListener("click", function(ev){
   if(t.hasAttribute("data-promo")){
     var promo = PROMOS[Number(t.getAttribute("data-promo"))];
     builderQty = {};
-    function cheapest(cat){
+    function cheapestList(cat){
       var list = state.products.filter(function(p){ return p.category === cat && !isOut(p); });
-      if(!list.length) list = state.products.filter(function(p){ return p.category === cat; });
       list.sort(function(a,b){ return a.price - b.price; });
-      return list[0];
+      return list;
     }
-    if(promo.gorras){ var cg = cheapest("gorra"); if(cg) builderQty[cg.id] = promo.gorras; }
-    if(promo.playeras){ var cp = cheapest("playera"); if(cp) builderQty[cp.id] = promo.playeras; }
+    /* Piezas únicas: 2 gorras = 2 modelos distintos;
+       2 playeras = mismo modelo en 2 tallas distintas. */
+    cheapestList("gorra").slice(0, promo.gorras || 0).forEach(function(p){
+      builderQty[p.id] = 1;
+    });
+    if(promo.playeras){
+      var cp = cheapestList("playera")[0];
+      if(cp) ["Mediana", "Grande", "Chica"].slice(0, promo.playeras).forEach(function(sz){
+        builderQty[variantKey(cp.id, sz)] = 1;
+      });
+    }
     $("#builderCorte").checked = !!promo.corte;
     renderBuilder();
     document.querySelector("#combo").scrollIntoView({behavior:"smooth"});
-    toast("Combo " + promo.name + " listo: ajusta los modelos a tu gusto.");
+    toast("Combo " + promo.name + " listo: ajusta los modelos y las tallas a tu gusto.");
+    return;
+  }
+  if(t.hasAttribute("data-build-size")){
+    var keyBuild = t.getAttribute("data-build-size");
+    var parsedBuild = parseVariantKey(keyBuild);
+    var pBuild = productById(parsedBuild.id);
+    if(pBuild && isOut(pBuild)){ toast("Este artículo está agotado por el momento."); return; }
+    if(builderQty[keyBuild]) delete builderQty[keyBuild];
+    else builderQty[keyBuild] = 1;
+    renderBuilder();
     return;
   }
   if(t.hasAttribute("data-build-inc") || t.hasAttribute("data-build-dec")){
@@ -1562,40 +1780,91 @@ document.addEventListener("click", function(ev){
     var p4 = productById(id4);
     var q4 = (builderQty[id4] || 0) + (t.hasAttribute("data-build-inc") ? 1 : -1);
     builderQty[id4] = Math.max(0, Math.min(maxQty(p4), q4));
+    if(t.hasAttribute("data-build-inc") && builderQty[id4] >= 1 && q4 > 1)
+      toast("Pieza única: solo hay 1 por modelo.");
     renderBuilder();
     return;
   }
   if(t.hasAttribute("data-cart-inc") || t.hasAttribute("data-cart-dec")){
-    var id5 = t.getAttribute("data-cart-inc") || t.getAttribute("data-cart-dec");
-    var entry = cart.filter(function(e){ return e.id === id5; })[0];
+    var key5 = t.getAttribute("data-cart-inc") || t.getAttribute("data-cart-dec");
+    var entry = cart.filter(function(e){
+      return variantKey(e.id, e.size || "") === key5;
+    })[0];
     if(entry){
-      var p5 = id5 === "corte" ? null : anyById(id5);
-      entry.qty += t.hasAttribute("data-cart-inc") ? 1 : -1;
-      entry.qty = Math.max(0, Math.min(p5 ? maxQty(p5) : 20, entry.qty));
-      if(entry.qty === 0) cart = cart.filter(function(e){ return e.id !== id5; });
+      if(entry.id === "corte"){
+        entry.qty += t.hasAttribute("data-cart-inc") ? 1 : -1;
+        entry.qty = Math.max(0, Math.min(20, entry.qty));
+        if(entry.qty === 0) cart = cart.filter(function(e){ return e !== entry; });
+      } else if(t.hasAttribute("data-cart-inc")){
+        entry.qty = 1;
+        var p5 = anyById(entry.id);
+        toast("Pieza única: solo hay 1 por " +
+          (needsSize(p5) ? "modelo y talla" : "modelo") + ".");
+      } else {
+        cart = cart.filter(function(e){ return e !== entry; });
+      }
       saveJSON(LS_CART, cart); renderCart();
     }
     return;
   }
   if(t.hasAttribute("data-cart-remove")){
-    var id6 = t.getAttribute("data-cart-remove");
-    cart = cart.filter(function(e){ return e.id !== id6; });
+    var key6 = t.getAttribute("data-cart-remove");
+    cart = cart.filter(function(e){
+      return variantKey(e.id, e.size || "") !== key6;
+    });
     saveJSON(LS_CART, cart); renderCart();
   }
 });
 document.addEventListener("change", function(ev){
+  var sizeSel = ev.target.closest("[data-cart-size]");
+  if(sizeSel){
+    var keySize = sizeSel.getAttribute("data-cart-size");
+    var entrySize = cart.filter(function(e){
+      return variantKey(e.id, e.size || "") === keySize;
+    })[0];
+    var newSize = validSize(sizeSel.value);
+    if(entrySize && newSize){
+      var dupSize = cart.filter(function(e){
+        return e !== entrySize && e.id === entrySize.id && e.size === newSize;
+      })[0];
+      if(dupSize){
+        dupSize.qty = 1;
+        cart = cart.filter(function(e){ return e !== entrySize; });
+        toast("Esa talla ya está en tu carrito. Es pieza única por talla, así que quedó en 1.");
+      } else {
+        entrySize.size = newSize;
+        entrySize.qty = 1;
+        toast("Talla actualizada: " + newSize + ".");
+      }
+      saveJSON(LS_CART, cart); renderCart();
+    }
+    return;
+  }
   var sel = ev.target.closest("[data-cart-model]");
   if(sel){
-    var oldId = sel.getAttribute("data-cart-model"), newId = sel.value;
-    if(oldId === newId) return;
-    var entry = cart.filter(function(e){ return e.id === oldId; })[0];
-    var existing = cart.filter(function(e){ return e.id === newId; })[0];
-    if(entry){
-      if(existing){ existing.qty = Math.min(maxQty(productById(newId)), existing.qty + entry.qty);
-        cart = cart.filter(function(e){ return e.id !== oldId; }); }
-      else entry.id = newId;
+    var oldKey = sel.getAttribute("data-cart-model"), newId = sel.value;
+    var entry = cart.filter(function(e){
+      return variantKey(e.id, e.size || "") === oldKey;
+    })[0];
+    if(entry && entry.id !== newId){
+      var pNew = productById(newId);
+      var sizeNew = needsSize(pNew) ? (validSize(entry.size) || null) : null;
+      var existing = cart.filter(function(e){
+        return e !== entry && e.id === newId &&
+          (e.size || null) === sizeNew;
+      })[0];
+      if(existing){
+        existing.qty = 1;
+        cart = cart.filter(function(e){ return e !== entry; });
+        toast("Ese modelo ya está en tu carrito. Es pieza única, así que quedó en 1.");
+      } else {
+        entry.id = newId;
+        entry.qty = 1;
+        if(needsSize(pNew)) entry.size = sizeNew;
+        else delete entry.size;
+        toast("Modelo actualizado.");
+      }
       saveJSON(LS_CART, cart); renderCart();
-      toast("Modelo actualizado.");
     }
   }
 });
@@ -1603,8 +1872,17 @@ $("#builderCorte").addEventListener("change", renderBuilder);
 $("#builderAddCart").addEventListener("click", function(){
   var items = itemsFromSelection(builderSelection());
   if(!items.length){ toast("Agrega al menos un artículo a tu combo."); return; }
-  items.forEach(function(it){ addToCart(it.id, it.qty); });
-  toast("Combo agregado al carrito.");
+  var added = 0, duplicates = 0;
+  items.forEach(function(it){
+    var r = addToCart(it.id, 1, it.size);
+    if(r.duplicate) duplicates++;
+    else if(r.added) added++;
+  });
+  if(duplicates && added)
+    toast("Combo agregado. Las piezas únicas que ya estaban en tu carrito quedaron en 1 por modelo/talla.");
+  else if(duplicates)
+    toast("Esas piezas únicas ya están en tu carrito; quedaron en 1 por modelo/talla.");
+  else toast("Combo agregado al carrito.");
   openCart();
 });
 $("#builderWhats").addEventListener("click", function(ev){
@@ -1950,6 +2228,8 @@ function bindAdmin(){
         else p[f] = Math.max(0, Number(input.value)||0);
       });
     });
+    cart = normalizeCartEntries(cart);
+    saveJSON(LS_CART, cart);
     saveJSON(LS_ADMIN, state);
     toast("Productos guardados en este dispositivo.");
     renderAdminPanel();
@@ -1974,6 +2254,7 @@ function bindAdmin(){
       var p = anyById(e.id);
       return p && hasPrice(p);
     });
+    cart = normalizeCartEntries(cart);
     saveJSON(LS_CART, cart);
     saveJSON(LS_ADMIN, state);
     toast("Artículos guardados en este dispositivo.");
@@ -1995,7 +2276,10 @@ function bindAdmin(){
       var removed = state.products.splice(idx, 1)[0];
       if(removed){
         cart = cart.filter(function(e){ return e.id !== removed.id; });
-        delete builderQty[removed.id];
+        Object.keys(builderQty).forEach(function(k){
+          if(k === removed.id || k.indexOf(removed.id + "|") === 0) delete builderQty[k];
+        });
+        delete cardSize[removed.id];
         saveJSON(LS_CART, cart);
       }
       saveJSON(LS_ADMIN, state);
@@ -2048,7 +2332,7 @@ function bindAdmin(){
       return;
     }
     state = defaultState();
-    cart = []; builderQty = {};
+    cart = []; builderQty = {}; cardSize = {};
     saveJSON(LS_ADMIN, state); saveJSON(LS_CART, cart);
     renderAdminPanel();
     toast("Datos locales restablecidos a los valores iniciales.");
