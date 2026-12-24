@@ -169,6 +169,7 @@ h1,h2,h3{font-family:Georgia,"Times New Roman",Times,serif;font-weight:400;lette
 .promo-example strong{font-family:Georgia,"Times New Roman",Times,serif;font-size:1.3rem;color:var(--gold2);white-space:nowrap}
 .promo-price-key{margin:14px 0 0;color:var(--muted);font-size:.9rem;line-height:1.9}
 .promo-price-key strong{color:var(--gold2);white-space:nowrap}
+.promo-price-key s,.price-rule s{color:var(--muted);text-decoration-color:var(--red);text-decoration-thickness:2px;white-space:nowrap}
 .rule-note{margin-top:22px;border:1px dashed var(--line);border-radius:var(--radius);padding:16px 20px;color:var(--muted);font-size:.94rem}
 .rule-note strong{color:var(--gold2)}
 
@@ -448,7 +449,7 @@ footer p{margin:6px 0;font-size:.92rem}
         <div class="script">Edición de temporada</div>
         <h1>Christmas <span>Edition</span></h1>
         <p class="hero-sub">Esta Navidad, estrena o regala algo diferente.</p>
-        <p class="hero-text">Descubre nuestra selección de gorras, playeras y combos especiales con promociones de temporada. Toda la mercancía estaba en $799 y por Navidad baja a su precio especial. Aparta con el 30% de anticipo y liquida el resto al recibir tus productos.</p>
+        <p class="hero-text">Descubre nuestra selección de gorras, playeras y combos especiales con promociones de temporada. Por Navidad cada pieza baja de su precio anterior a su precio especial: gorras antes $799, polos antes $549 y cuello redondo antes $399. Aparta con el 30% de anticipo y liquida el resto al recibir tus productos.</p>
         <div class="hero-ctas">
           <a class="btn btn-gold" href="#productos">Explorar catálogo <span class="btn-arrow" aria-hidden="true">↓</span></a>
           <a class="btn btn-ghost" href="#promoGrid">Ver promociones <span class="btn-arrow" aria-hidden="true">↓</span></a>
@@ -489,7 +490,7 @@ footer p{margin:6px 0;font-size:.92rem}
       <h2>Promociones especiales</h2>
       <div class="gold-rule"></div>
       <p>El precio final depende de las piezas que elijas. Tu total exacto se calcula en el carrito, ya con el 10% en mercancía.</p>
-      <p class="promo-price-key" aria-label="Precio de Navidad de cada pieza">Gorra clásica <strong id="promoKeyGorra">$429</strong> · Gorra especial <strong id="promoKeyEspecial">$500</strong> · Playera cuello redondo <strong id="promoKeyPlayera">$260</strong> · Polo <strong id="promoKeyPolo">$420</strong> · Corte <strong id="promoKeyCorte">$150</strong></p>
+      <p class="promo-price-key" aria-label="Precio de Navidad de cada pieza">Gorra clásica <s>$799</s> <strong id="promoKeyGorra">$429</strong> · Gorra especial <s>$799</s> <strong id="promoKeyEspecial">$500</strong> · Playera cuello redondo <s>$399</s> <strong id="promoKeyPlayera">$260</strong> · Polo <s>$549</s> <strong id="promoKeyPolo">$420</strong> · Corte <strong id="promoKeyCorte">$150</strong></p>
     </div>
     <div class="promo-grid" id="promoGrid"></div>
     <div class="rule-note" id="ruleNote"></div>
@@ -592,7 +593,7 @@ footer p{margin:6px 0;font-size:.92rem}
       <div class="eyebrow">Información del catálogo</div>
       <h2>Gorras, playeras y polos</h2>
       <div class="gold-rule"></div>
-      <p>Toda la mercancía estaba en $799 y por Navidad tiene precio especial: gorras $429 (−46%) y especiales $500 (−37%), playeras cuello redondo $260 (−67%) y polos $420 (−47%). Las 15 gorras se muestran una por una con su foto individual, su código y su precio exacto, una sola pieza por modelo. Las playeras y polos aparecen en su foto grupal: elige la pieza exacta (izquierda, centro o derecha) y su talla —Chica, Mediana o Grande, una pieza por talla— y su precio de Navidad se suma tal cual a tu carrito, sin sorpresas.</p>
+      <p>Precio anterior y precio de Navidad por pieza: gorras antes $799, ahora $429 (−46%) y especiales $500 (−37%); playeras cuello redondo antes $399, ahora $260 (−35%); polos antes $549, ahora $420 (−23%). Las 15 gorras se muestran una por una con su foto individual, su código y su precio exacto, una sola pieza por modelo. Las playeras y polos aparecen en su foto grupal: elige la pieza exacta (izquierda, centro o derecha) y su talla —Chica, Mediana o Grande, una pieza por talla— y su precio de Navidad se suma tal cual a tu carrito, sin sorpresas.</p>
     </div>
     <div class="price-rule" id="priceRule"></div>
     <a class="btn btn-gold" href="#productos">Ver los productos <span class="btn-arrow" aria-hidden="true">↑</span></a>
@@ -932,24 +933,39 @@ function productById(id){ return state.products.filter(function(p){return p.id==
 function itemById(id){ return (state.items||[]).filter(function(p){return p.id===id;})[0] || null; }
 function anyById(id){ return productById(id) || itemById(id); }
 function hasPrice(p){ return p && p.price !== null && p.price !== "" && Number(p.price) > 0; }
-/* Precio anterior de temporada: toda la mercancía estaba en
-   $799 y por Navidad baja al precio ya establecido de cada
-   pieza. El porcentaje es proporcional a ese precio
-   (gorra $429 = -46%, especial $500 = -37%, cuello redondo
-   $260 = -67%, polo $420 = -47%). El corte ($150) no lleva
+/* Precio anterior por tipo de pieza: gorras antes $799
+   (clásica $429 = -46%, especial $500 = -37%), playeras
+   tipo polo antes $549 (ahora $420 = -23%) y cuello redondo
+   antes $399 (ahora $260 = -35%). El corte ($150) no lleva
    precio anterior. Los totales, el 10% de combo y el
-   apartado del 30% se calculan sobre el precio de Navidad. */
-var PRECIO_ANTERIOR = 799;
-function christmasPct(price){
-  price = Number(price) || 0;
-  if(price <= 0 || price >= PRECIO_ANTERIOR) return 0;
-  return Math.round((1 - price / PRECIO_ANTERIOR) * 100);
+   apartado del 30% se calculan sobre el precio de Navidad;
+   el total de precios anteriores suma cada pieza según su
+   tipo. En el constructor el polo vive como "playera-b"
+   (categoría playera, $420), por eso se reconoce por id. */
+var PRECIOS_ANTERIORES = {gorra:799, polo:549, playera:399};
+function previousPriceFor(item){
+  if(!item || item.isCut) return 0;
+  if(item.category === "gorra") return PRECIOS_ANTERIORES.gorra;
+  if(item.category === "polo" || item.id === "playera-b") return PRECIOS_ANTERIORES.polo;
+  if(item.category === "playera")
+    return Number(item.price) >= 400 ? PRECIOS_ANTERIORES.polo : PRECIOS_ANTERIORES.playera;
+  return 0;
 }
-function beforePriceHTML(price){
-  var pct = christmasPct(price);
+function christmasPct(price, previous){
+  price = Number(price) || 0;
+  previous = Number(previous) || 0;
+  if(price <= 0 || previous <= price) return 0;
+  return Math.round((1 - price / previous) * 100);
+}
+function christmasPctFor(item){
+  return item ? christmasPct(item.price, previousPriceFor(item)) : 0;
+}
+function beforePriceHTML(item){
+  var previous = previousPriceFor(item);
+  var pct = christmasPct(item && item.price, previous);
   if(!pct) return "";
-  return '<s class="price-before" aria-label="Precio anterior ' + money(PRECIO_ANTERIOR) + '">' +
-    money(PRECIO_ANTERIOR) + '</s>' +
+  return '<s class="price-before" aria-label="Precio anterior ' + money(previous) + '">' +
+    money(previous) + '</s>' +
     '<span class="off-badge">−' + pct + '% Navidad</span>';
 }
 function cartPromoHint(){
@@ -1046,10 +1062,11 @@ function toast(msg){
    El total de mercancía se redondea hacia arriba al peso. */
 function calc(items){
   /* items: [{name, price, qty, isCut}] */
-  var merchSubtotal = 0, merchCount = 0, cutSubtotal = 0, cutCount = 0;
+  var merchSubtotal = 0, merchCount = 0, cutSubtotal = 0, cutCount = 0, previousTotal = 0;
   items.forEach(function(it){
     if(it.isCut){ cutSubtotal += it.price * it.qty; cutCount += it.qty; }
-    else { merchSubtotal += it.price * it.qty; merchCount += it.qty; }
+    else { merchSubtotal += it.price * it.qty; merchCount += it.qty;
+           previousTotal += previousPriceFor(it) * it.qty; }
   });
   var pct = Number(state.config.discount) || 0;
   var applies = merchCount >= 2 && pct > 0;
@@ -1062,7 +1079,7 @@ function calc(items){
   var depositCut = cutCount * (Number(state.config.cutDeposit)||0);
   var deposit = Math.round((depositMerch + depositCut) * 100) / 100;
   return {
-    merchSubtotal:merchSubtotal, merchCount:merchCount,
+    merchSubtotal:merchSubtotal, merchCount:merchCount, previousTotal:previousTotal,
     cutSubtotal:cutSubtotal, cutCount:cutCount,
     pct:pct, applies:applies, discountExact:discountExact,
     merchTotal:merchTotal, subtotal:subtotal, total:total, savings:savings,
@@ -1094,8 +1111,8 @@ function summaryHTML(c, opts){
   var pct = c.pct;
   var html = '<div class="sum-lines">';
   if(c.merchCount > 0){
-    html += '<div><span class="muted">Precio anterior (' + money(PRECIO_ANTERIOR) + ' c/u)</span>' +
-      '<span><s style="text-decoration-color:var(--red)">' + money(PRECIO_ANTERIOR * c.merchCount) + ' MXN</s></span></div>';
+    if(c.previousTotal > 0) html += '<div><span class="muted">Precio anterior</span>' +
+      '<span><s style="text-decoration-color:var(--red)">' + money(c.previousTotal) + ' MXN</s></span></div>';
     html += '<div><span class="muted">Precio de Navidad</span><span>' + money(c.merchSubtotal) + ' MXN</span></div>';
   }
   if(c.applies){
@@ -1176,9 +1193,10 @@ function orderMessage(items, c, kind){
        name.indexOf("Talla") < 0 && name.indexOf("talla") < 0){
       name += " · Talla " + (validSize(it.size) || "por confirmar");
     }
-    lines.push("- " + name + (qty > 1 ? " x" + qty : "") + ": " + money(it.price * qty) + " MXN");
+    lines.push("- " + name + (qty > 1 ? " x" + qty : "") + ": " + money(it.price * qty) + " MXN" +
+      (!it.isCut && previousPriceFor(it) ? " (antes " + money(previousPriceFor(it)) + ")" : ""));
   });
-  if(c.merchCount > 0) lines.push("", "Precio anterior: " + money(PRECIO_ANTERIOR) + " c/u · Precio de Navidad aplicado.");
+  if(c.merchCount > 0 && c.previousTotal > 0) lines.push("", "Precio anterior total: " + money(c.previousTotal) + " MXN · Precio de Navidad aplicado.");
   lines.push("Precio individual: " + money(c.subtotal) + " MXN");
   if(c.applies) lines.push("Descuento " + c.pct + "% en mercancía: −" + money(c.savings) + " MXN");
   lines.push("Total: " + money(c.total) + " MXN");
@@ -1271,10 +1289,17 @@ function groupPieces(group){
   }).filter(Boolean);
 }
 function groupPriceLabel(group){
-  var prices = groupPieces(group).map(function(pc){ return Number(pc.item.price)||0; });
+  var pcs = groupPieces(group);
+  var prices = pcs.map(function(pc){ return Number(pc.item.price)||0; });
+  var prevs = pcs.map(function(pc){ return previousPriceFor(pc.item); }).filter(Boolean);
   var min = Math.min.apply(null, prices), max = Math.max.apply(null, prices);
-  if(min === max) return "Navidad " + money(min) + " c/u · antes " + money(PRECIO_ANTERIOR);
-  return "Navidad " + money(min) + "–" + money(max) + " · antes " + money(PRECIO_ANTERIOR);
+  var antes = "";
+  if(prevs.length){
+    var minPrev = Math.min.apply(null, prevs), maxPrev = Math.max.apply(null, prevs);
+    antes = " · antes " + money(minPrev) + (minPrev === maxPrev ? "" : "–" + money(maxPrev));
+  }
+  if(min === max) return "Navidad " + money(min) + " c/u" + antes;
+  return "Navidad " + money(min) + "–" + money(max) + antes;
 }
 function selectedPiece(group){
   var pcs = groupPieces(group);
@@ -1282,7 +1307,7 @@ function selectedPiece(group){
   return chosen || pcs[0];
 }
 function itemPriceHTML(p){
-  if(hasPrice(p)) return '<div class="item-price">' + beforePriceHTML(p.price) +
+  if(hasPrice(p)) return '<div class="item-price">' + beforePriceHTML(p) +
     '<span>' + money(p.price) + ' <small>MXN</small></span></div>';
   return '<div class="item-price">Precio por confirmar</div>' +
     '<p class="item-note">Consúltalo por WhatsApp con su código.</p>';
@@ -1332,8 +1357,8 @@ function pieceChipsHTML(group){
         '<span class="pc-top"><span class="pc-main">' + esc(pc.pos) + ' · ' + esc(meta.type) + '</span>' +
         '<span class="pc-price">' + money(p.price) + '</span></span>' +
         '<span class="pc-sub">' + esc(p.code) + ' · ' + esc(p.desc) +
-        (christmasPct(p.price) ? ' · <span class="pc-before"><s>' + money(PRECIO_ANTERIOR) + '</s> −' +
-          christmasPct(p.price) + '% Navidad</span>' : '') +
+        (christmasPctFor(p) ? ' · <span class="pc-before"><s>' + money(previousPriceFor(p)) + '</s> −' +
+          christmasPctFor(p) + '% Navidad</span>' : '') +
         (out ? ' · <span class="pc-out">Agotada</span>' : '') + '</span>' +
       '</button>';
     }).join("") + '</div>';
@@ -1347,7 +1372,7 @@ function groupActionsHTML(group, inLightbox){
   return '<div class="selected-piece">' +
       '<span class="sp-name">' + esc(p.code) + ' · ' + esc(meta.type) +
         ' <span>(' + esc(sel.pos.toLowerCase()) + ' en la foto · ' + esc(p.desc) + ')</span></span>' +
-      '<span class="sp-price">' + beforePriceHTML(p.price) +
+      '<span class="sp-price">' + beforePriceHTML(p) +
         '<span>' + money(p.price) + ' <small>MXN</small></span></span>' +
     '</div>' +
     '<div class="item-actions">' +
@@ -1396,13 +1421,15 @@ function renderItems(){
   var gorraMax = gorraPrices.length ? Math.max.apply(null, gorraPrices) : 500;
   $("#priceRule").innerHTML =
     '<strong>Precios de Navidad:</strong>' +
-    '<span>Antes <s style="text-decoration-color:var(--red)">' + money(PRECIO_ANTERIOR) + '</s> c/u</span>' +
-    '<span>Gorras <strong>' + money(gorraMin) + '</strong> (−' + christmasPct(gorraMin) + '%) · Especiales <strong>' +
-      money(gorraMax) + '</strong> (−' + christmasPct(gorraMax) + '%)</span>' +
-    '<span>Cuello redondo <strong>' + money(cuello ? cuello.price : 260) + '</strong> (−' +
-      christmasPct(cuello ? cuello.price : 260) + '%)</span>' +
-    '<span>Tipo polo <strong>' + money(polo ? polo.price : 420) + '</strong> (−' +
-      christmasPct(polo ? polo.price : 420) + '%)</span>' +
+    '<span>Gorras antes <s>' + money(PRECIOS_ANTERIORES.gorra) + '</s> · clásica <strong>' + money(gorraMin) +
+      '</strong> (−' + christmasPct(gorraMin, PRECIOS_ANTERIORES.gorra) + '%) · Especiales <strong>' +
+      money(gorraMax) + '</strong> (−' + christmasPct(gorraMax, PRECIOS_ANTERIORES.gorra) + '%)</span>' +
+    '<span>Cuello redondo antes <s>' + money(PRECIOS_ANTERIORES.playera) + '</s> · <strong>' +
+      money(cuello ? cuello.price : 260) + '</strong> (−' +
+      christmasPct(cuello ? cuello.price : 260, PRECIOS_ANTERIORES.playera) + '%)</span>' +
+    '<span>Tipo polo antes <s>' + money(PRECIOS_ANTERIORES.polo) + '</s> · <strong>' +
+      money(polo ? polo.price : 420) + '</strong> (−' +
+      christmasPct(polo ? polo.price : 420, PRECIOS_ANTERIORES.polo) + '%)</span>' +
     '<span>El precio exacto se confirma al elegir la pieza y ese es el que suma tu carrito.</span>' +
     '<span><strong>Piezas únicas:</strong> 1 gorra por modelo · 1 playera/polo por talla.</span>';
   var html = "";
@@ -1494,8 +1521,9 @@ function promoRange(promo){
   function scenario(pick){
     var gorraPrice = ex.gorra[pick], playeraPrice = ex.playera[pick];
     var items = [];
-    if(promo.gorras)  items.push({name:"Gorra",   price:gorraPrice,   qty:promo.gorras,  isCut:false});
-    if(promo.playeras)items.push({name:"Playera", price:playeraPrice, qty:promo.playeras,isCut:false});
+    if(promo.gorras)  items.push({name:"Gorra",   price:gorraPrice,   qty:promo.gorras,  isCut:false, category:"gorra"});
+    if(promo.playeras)items.push({name:"Playera", price:playeraPrice, qty:promo.playeras,isCut:false,
+      category:(pick === "max" ? "polo" : "playera")});
     if(promo.corte)   items.push({name:"Corte",   price:ex.corte,     qty:1,             isCut:true});
     return {pick:pick, gorraPrice:gorraPrice, playeraPrice:playeraPrice,
             cutPrice:ex.corte, calc:calc(items)};
@@ -1587,8 +1615,9 @@ function renderBuilder(){
     return '<div class="builder-row">' +
       '<img src="' + esc(resolveImg(p.img)) + '" alt="' + esc(p.name) + '">' +
       '<div class="info"><strong>' + esc(p.name) + (out ? ' · <span style="color:#ffb3ab">Agotado</span>' : "") + '</strong>' +
-      '<span><s>' + money(PRECIO_ANTERIOR) + '</s> ' + money(p.price) + ' MXN' +
-        (christmasPct(p.price) ? ' · <span class="off-inline">−' + christmasPct(p.price) + '% Navidad</span>' : '') +
+      '<span>' + (previousPriceFor(p) ? '<s>' + money(previousPriceFor(p)) + '</s> ' : '') +
+        money(p.price) + ' MXN' +
+        (christmasPctFor(p) ? ' · <span class="off-inline">−' + christmasPctFor(p) + '% Navidad</span>' : '') +
         ' · ' + (needsSize(p) ? "1 pieza por talla" : "Pieza única") + '</span></div>' +
       controls + '</div>';
   }).join("");
@@ -1756,7 +1785,7 @@ function renderCart(){
               (it.isCut ? "Agregar uno" : "Pieza única: máximo 1") + '"' +
               (it.isCut ? "" : " disabled") + '>+</button>' +
           '</span>' + uniqueNote +
-          '<span class="ci-price">' + (it.isCut ? "" : beforePriceHTML(it.price)) +
+          '<span class="ci-price">' + (it.isCut ? "" : beforePriceHTML(it)) +
             money(it.price * it.qty) + '</span>' +
         '</div>' +
         '<button class="remove-btn" type="button" data-cart-remove="' + esc(it.key) + '">Eliminar</button>' +
